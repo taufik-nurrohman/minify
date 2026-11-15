@@ -286,7 +286,7 @@ namespace x\minify\x\css {
                 // Maybe a declaration or a pseudo-class selector at the start of nested selector syntax
                 if (':' === $s[$i]) {
                     // Skip past the comment and string token, and check to see if `;` or `}` token exists before the
-                    // next `{`. In that case, the current position must be a declaration syntax.
+                    // next `{`. In that case, the current stream must be a declaration syntax.
                     $n = $i + 1;
                     while ($n < $limit) {
                         if ('/' === $s[$n += \strspn($s, c1, $n)] && '*' === ($s[$n + 1] ?? 0)) {
@@ -347,6 +347,9 @@ namespace x\minify\x\css {
                 $r[] = $c;
                 continue;
             }
+            // `:asdf()#`
+            // `:asdf().`
+            // `:asdf()asdf`
             // `[asdf]#`
             // `[asdf].`
             // `[asdf]asdf`
