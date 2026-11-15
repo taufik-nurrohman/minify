@@ -251,18 +251,15 @@ namespace x\minify\x\css {
                 break;
             }
             // Maybe a pseudo-class selector
-            if (':' === $c && false === \strpos(c1, $s[$i + 1] ?? "\0")) {
-                if ($at = \strcspn($s, c1 . ',{', $i + 1)) {
-                    $c .= \substr($s, ++$i, $at);
-                    if ('(' === ($s[$i += $at] ?? 0)) {
-                        $c .= '(';
-                        ++$i;
-                    }
-                    $r[] = $c;
-                    continue;
+            if (':' === $c && ($at = \strcspn($s, c4, $i + 1))) {
+                // `:asdf…`
+                $c .= \substr($s, ++$i, $at);
+                if (false !== \strpos('(:[', $s[$i += $at] ?? "\0")) {
+                    // `:asdf(`
+                    // `:asdf[`
+                    $c .= $s[$i++];
                 }
                 $r[] = $c;
-                ++$i;
                 continue;
             }
             // <https://www.w3.org/TR/css-syntax-3#consume-string-token>
