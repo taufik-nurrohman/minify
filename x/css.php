@@ -250,18 +250,6 @@ namespace x\minify\x\css {
                 $r[] = [0, \substr($s, $i)];
                 break;
             }
-            // Maybe a pseudo-class selector
-            if (':' === $c && ($at = \strcspn($s, c4, $i + 1))) {
-                // `:asdf…`
-                $c .= \substr($s, ++$i, $at);
-                if (false !== \strpos('(:[', $s[$i += $at] ?? "\0")) {
-                    // `:asdf(`
-                    // `:asdf[`
-                    $c .= $s[$i++];
-                }
-                $r[] = $c;
-                continue;
-            }
             // <https://www.w3.org/TR/css-syntax-3#consume-string-token>
             if (false !== \strpos(c2, $c)) {
                 $start = $i++;
@@ -274,14 +262,10 @@ namespace x\minify\x\css {
                 $r[] = [2, \substr($s, $start, ++$i - $start)];
                 continue;
             }
-            if ($at = \strcspn($s, c5, $i)) {
+            if ($at = \strcspn($s, c4, $i)) {
                 $c = \substr($s, $i, $at);
-                $i += $at;
-                if ($i >= $limit) {
-                    break;
-                }
                 // Maybe a declaration or a pseudo-class selector at the start of nested selector syntax
-                if (':' === $s[$i]) {
+                if (':' === ($s[$i += $at] ?? 0)) {
                     // Skip past the comment and string token, and check to see if `;` or `}` token exists before the
                     // next `{`. In that case, the current stream must be a declaration syntax.
                     $n = $i + 1;
@@ -310,55 +294,24 @@ namespace x\minify\x\css {
                     // Must be a declaration syntax
                     if (false !== \strpos(';}', $s[$n + \strcspn($s, ';}{', $n)] ?? 0)) {
                         $r[] = $c;
-                        $c = $s[$i++];
-                    // Must be a nested selector syntax
-                    } else {
-                        $c .= \substr($s, $i, $at = \strcspn($s, c1 . ',{', $i));
-                        if ('(' === ($s[$i += $at] ?? 0)) {
-                            $c .= '(';
-                            ++$i;
-                        }
+                        $r[] = $s[$i++];
+                        continue;
                     }
-                // `asdf(`
-                // `asdf:`
-                // `asdf[`
-                } else if (false !== \strpos('(:[', $s[$i])) {
+                    // Must be a selector syntax
+                    $c .= \substr($s, $i, $at = \strcspn($s, c4, $i + 1) + 1);
+                    $i += $at;
+                }
+                if (false !== \strpos('([', $s[$i] ?? "\0")) {
                     $c .= $s[$i++];
-                    // <https://www.w3.org/TR/css-syntax-3#consume-url-token>
-                    if ('url(' === $c) {
-                        $start = $i;
-                        $i += \strspn($s, c1, $i);
-                        if (false === \strpos(c2, $s[$i] ?? '"')) {
-                            while ($i < $limit) {
-                                if (')' === ($s[$i += \strcspn($s, c3 . ')', $i)] ?? 0)) {
-                                    break;
-                                }
-                                $i += 2;
-                            }
-                            $c .= \substr($s, $start, ++$i - $start);
-                        }
-                    } else {
-                        $i += \strspn($s, c1, $i);
-                    }
                 }
                 $r[] = $c;
                 continue;
             }
-            // `:asdf()#`
-            // `:asdf().`
-            // `:asdf()asdf`
-            // `[asdf]#`
-            // `[asdf].`
-            // `[asdf]asdf`
-            if (false !== \strpos(')]', $c) && ($at = \strcspn($s, c4, $i + 1))) {
+            if (':' === $c && ($at = \strcspn($s, \strtr(c4, [':' => ""]), $i + 1))) {
                 $c .= \substr($s, ++$i, $at);
-                $i += $at;
-            }
-            // `asdf(`
-            // `asdf:`
-            // `asdf[`
-            if (false !== \strpos('(:[', $s[$i + 1] ?? "\0")) {
-                $c .= $s[++$i];
+                if (false !== \strpos('([', $s[$i += $at] ?? "\0")) {
+                    $c .= $s[$i++];
+                }
             }
             $r[] = $c;
             ++$i;
@@ -437,7 +390,7 @@ namespace x\minify\x\css {
             // `* :asdf`
             // `] :asdf`
             // `asdf :asdf`
-            if (':' === $v[0] && ($v[1] ?? 0) && $s && false === \strpos('+,;<>}~', $s[-1])) {
+            if (':' === $v[0] && ($v[1] ?? 0) && $s && false === \strpos('+,;>}~', $s[-1])) {
                 $s .= ' ';
             }
             if (false !== \strpos('),:;]{}', $v[0])) {
@@ -458,7 +411,7 @@ namespace x\minify\x\css {
                 $s .= $v;
                 continue;
             }
-            if ("" !== $s && false !== \strpos('(+,:;<>[{}~', $s[-1])) {
+            if ("" !== $s && false !== \strpos('(+,:;>[{}~', $s[-1])) {
                 // `(asdf`
                 // `+asdf`
                 // `,asdf`
@@ -473,7 +426,7 @@ namespace x\minify\x\css {
                 $s .= $v;
                 continue;
             }
-            if (false !== \strpos('+<>~', $v)) {
+            if (false !== \strpos('+>~', $v)) {
                 // `asdf+`
                 // `asdf<`
                 // `asdf>`
