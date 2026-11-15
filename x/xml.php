@@ -281,10 +281,11 @@ namespace x\minify\x\xml {
         if ($w && ('white-space' === $w[0] && 'pre' === $w[1] || 'xml:space' === $w[0] && 'preserve' === $w[1])) {
             return $s;
         }
+        $b = $w && 'white-space' === $w[0] && 'pre-line' === $w[1];
         $i = 0;
         $limit = \strlen($s);
         $r = [];
-        $x = $w && 'white-space' === $w[0] && 'pre-line' === $w[1] ? " \t" : c1;
+        $x = $b ? " \t" : c1;
         while ($i < $limit) {
             $i += \strspn($s, $x, $i);
             if ($i >= $limit) {
@@ -293,7 +294,7 @@ namespace x\minify\x\xml {
             $r[] = \substr($s, $i, $n = \strcspn($s, $x, $i));
             $i += $n;
         }
-        $r = \implode(' ', $r);
-        return $w && 'white-space' === $w[0] && 'pre-line' === $w[1] ? \strtr($r, ["\n " => "\n"]) : $r;
+        $r = \strtr(\implode(' ', $r), ["\r\n" => "\n", "\r" => "\n"]);
+        return $b ? \strtr($r, ["\n " => "\n"]) : $r;
     }
 }

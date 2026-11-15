@@ -228,7 +228,8 @@ namespace x\minify\x\css {
     const c1 = " \f\n\r\t\v";
     const c2 = "'" . '"';
     const c3 = "\\";
-    const c4 = c1 . c2 . '(),/:;[]{}';
+    const c4 = c1 . c2 . '(,/:;[{';
+    const c5 = c4 . ')]}';
     function a(string $s) {
         $r = [];
         if ("" === $s) {
@@ -276,7 +277,7 @@ namespace x\minify\x\css {
                 $r[] = [2, \substr($s, $start, ++$i - $start)];
                 continue;
             }
-            if ($at = \strcspn($s, c4, $i)) {
+            if ($at = \strcspn($s, c5, $i)) {
                 $c = \substr($s, $i, $at);
                 $i += $at;
                 if ($i >= $limit) {
@@ -329,44 +330,36 @@ namespace x\minify\x\css {
                     $i += \strspn($s, c1, $i);
                     // <https://www.w3.org/TR/css-syntax-3#consume-url-token>
                     if ('url(' === $c && false === \strpos(c2, $s[$i] ?? "\0")) {
-                        $start = $i;
+                        $start = $i++;
                         while ($i < $limit) {
-                            if (c3 === $s[$i]) {
-                                if (false !== \strpos("\f\n\r\v", $s[$i + 1] ?? "\0")) {
-                                    break;
-                                }
-                                ++$i;
-                                if (false !== \strpos('0123456789ABCDEFabcdef', $s[$i] ?? "\0")) {
-                                    $i += \strspn($s, '0123456789ABCDEFabcdef', $i, 6);
-                                    $i += \strspn($s, c1, $i, 1);
-                                } else {
-                                    ++$i;
-                                }
-                                continue;
-                            }
-                            if (false !== \strpos(c1 . ')', $s[$i])) {
+                            if (')' === ($s[$i += \strcspn($s, c3 . ')', $i)] ?? 0)) {
                                 break;
                             }
-                            ++$i;
+                            $i += 2;
                         }
-                        $c .= \substr($s, $start, $i - $start);
-                        if (')' === ($s[$i += \strspn($s, c1, $i)] ?? 0)) {
-                            $c .= ')';
-                            ++$i;
-                        }
+                        $c .= \substr($s, $start, ++$i - $start);
+                        echo json_encode([$c,$s[$i]]);
+                        echo '<br>';
+                        //if (')' === ($s[$i += \strspn($s, c1, $i)] ?? 0)) {
+                        //    $c .= ')';
+                        //    ++$i;
+                        //}
                     }
                 }
                 $r[] = $c;
                 continue;
             }
-            // `:asdf():`
-            // `:asdf()[`
-            // `[asdf]:`
-            // `[asdf][`
+            // `[asdf]#`
+            // `[asdf].`
+            // `[asdf]asdf`
+            if (false !== \strpos(')]', $c) && ($at = \strcspn($s, c4, $i + 1))) {
+                $c .= \substr($s, ++$i, $at);
+                $i += $at;
+            }
             // `asdf(`
             // `asdf:`
             // `asdf[`
-            if (false !== \strpos(':[', $s[$i + 1] ?? "\0")) {
+            if (false !== \strpos('(:[', $s[$i + 1] ?? "\0")) {
                 $c .= $s[++$i];
             }
             $r[] = $c;
@@ -427,7 +420,7 @@ namespace x\minify\x\css {
                         // <https://mothereff.in/unquoted-attributes>
                         if ("" === $w || '-' === $w || 0 === \strpos($w, '--') || '-' === $w[0] && \strspn($w, '0123456789', 1) || \strspn($w, '0123456789')) {
                             $q = 1;
-                        } else if (\strcspn($w, c3 . c4) !== \strlen($w)) {
+                        } else if (\strcspn($w, c3 . c5) !== \strlen($w)) {
                             $q = 1;
                         } else if (\preg_match('~^[-_\x{00a0}-\x{10ffff}]+$~u', $w)) {
                             $q = 0;
@@ -440,6 +433,9 @@ namespace x\minify\x\css {
                 }
                 $s .= $v[1];
                 continue;
+            }
+            if (':' !== $v && ':' === $v[0] && $s && false === \strpos('+,<>}~', $s[-1])) {
+                $s .= ' ';
             }
             if (false !== \strpos('),:;]{}', $v[0])) {
                 if (')' === $v) {
