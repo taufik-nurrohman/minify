@@ -327,23 +327,21 @@ namespace x\minify\x\css {
                 // `asdf[`
                 } else if (false !== \strpos('(:[', $s[$i])) {
                     $c .= $s[$i++];
-                    $i += \strspn($s, c1, $i);
                     // <https://www.w3.org/TR/css-syntax-3#consume-url-token>
-                    if ('url(' === $c && false === \strpos(c2, $s[$i] ?? "\0")) {
-                        $start = $i++;
-                        while ($i < $limit) {
-                            if (')' === ($s[$i += \strcspn($s, c3 . ')', $i)] ?? 0)) {
-                                break;
+                    if ('url(' === $c) {
+                        $start = $i;
+                        $i += \strspn($s, c1, $i);
+                        if (false === \strpos(c2, $s[$i] ?? '"')) {
+                            while ($i < $limit) {
+                                if (')' === ($s[$i += \strcspn($s, c3 . ')', $i)] ?? 0)) {
+                                    break;
+                                }
+                                $i += 2;
                             }
-                            $i += 2;
+                            $c .= \substr($s, $start, ++$i - $start);
                         }
-                        $c .= \substr($s, $start, ++$i - $start);
-                        echo json_encode([$c,$s[$i]]);
-                        echo '<br>';
-                        //if (')' === ($s[$i += \strspn($s, c1, $i)] ?? 0)) {
-                        //    $c .= ')';
-                        //    ++$i;
-                        //}
+                    } else {
+                        $i += \strspn($s, c1, $i);
                     }
                 }
                 $r[] = $c;
@@ -439,7 +437,7 @@ namespace x\minify\x\css {
             // `* :asdf`
             // `] :asdf`
             // `asdf :asdf`
-            if (':' !== $v && ':' === $v[0] && $s && false === \strpos('+,;<>}~', $s[-1])) {
+            if (':' === $v[0] && ($v[1] ?? 0) && $s && false === \strpos('+,;<>}~', $s[-1])) {
                 $s .= ' ';
             }
             if (false !== \strpos('),:;]{}', $v[0])) {
