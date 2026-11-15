@@ -434,7 +434,12 @@ namespace x\minify\x\css {
                 $s .= $v[1];
                 continue;
             }
-            if (':' !== $v && ':' === $v[0] && $s && false === \strpos('+,<>}~', $s[-1])) {
+            // `& :asdf`
+            // `) :asdf`
+            // `* :asdf`
+            // `] :asdf`
+            // `asdf :asdf`
+            if (':' !== $v && ':' === $v[0] && $s && false === \strpos('+,;<>}~', $s[-1])) {
                 $s .= ' ';
             }
             if (false !== \strpos('),:;]{}', $v[0])) {
