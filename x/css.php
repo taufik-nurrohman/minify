@@ -417,7 +417,6 @@ namespace x\minify\x\css {
                 // `,asdf`
                 // `:asdf`
                 // `;asdf`
-                // `<asdf`
                 // `>asdf`
                 // `[asdf`
                 // `{asdf`
@@ -428,7 +427,6 @@ namespace x\minify\x\css {
             }
             if (false !== \strpos('+>~', $v)) {
                 // `asdf+`
-                // `asdf<`
                 // `asdf>`
                 // `asdf~`
                 $s .= $v;
