@@ -225,96 +225,70 @@ namespace x\minify\x {
 }
 
 namespace x\minify\x\css {
+    const c0 = "\0";
     const c1 = " \f\n\r\t\v";
     const c2 = "'" . '"';
     const c3 = "\\";
-    const c4 = c1 . c2 . '(,/:;[{';
-    const c5 = c4 . ')]}';
+    const c4 = c1 . c2 . '(),/:;[]{}';
     function a(string $s) {
         $r = [];
-        if ("" === $s) {
-            return $r;
-        }
         $i = 0;
         $limit = \strlen($s);
         while ($i < $limit) {
-            $c = $s[$i += \strspn($s, c1, $i)];
-            // <https://www.w3.org/TR/css-syntax-3#consume-comment>
-            if ('/' === $c && '*' === ($s[$i + 1] ?? 0)) {
-                if (false !== ($at = \strpos($s, '*/', $i + 2))) {
-                    $r[] = [0, \substr($s, $i, ($at += 2) - $i)];
-                    $i = $at;
-                    continue;
-                }
-                // Broken
-                $r[] = [0, \substr($s, $i)];
+            $i += \strspn($s, c1, $i);
+            if ($i >= $limit) {
                 break;
             }
-            // <https://www.w3.org/TR/css-syntax-3#consume-string-token>
+            $c = $s[$i];
+            // CSS comment
+            if ('/' === $c && '*' === ($s[$i + 1] ?? 0)) {
+                $at = \strpos($s, '*/', $i + 2);
+                $at = false === $at ? $limit : $at + 2;
+                $r[] = [0, \substr($s, $i, $at - $i)];
+                $i = $at;
+                continue;
+            }
+            // CSS string
             if (false !== \strpos(c2, $c)) {
                 $start = $i++;
                 while ($i < $limit) {
-                    if ($c === ($s[$i += \strcspn($s, c3 . $c, $i)] ?? 0)) {
+                    $i += \strcspn($s, c3 . $c, $i);
+                    if ($i >= $limit || $s[$i] === $c) {
                         break;
                     }
                     $i += 2;
                 }
-                $r[] = [2, \substr($s, $start, ++$i - $start)];
+                if ($i < $limit) {
+                    ++$i;
+                }
+                $r[] = [2, \substr($s, $start, $i - $start)];
                 continue;
             }
-            if ($at = \strcspn($s, c4, $i)) {
+            // Ordinary token
+            $at = \strcspn($s, c4, $i);
+            if ($at) {
                 $c = \substr($s, $i, $at);
-                // Maybe a declaration or a pseudo-class selector at the start of nested selector syntax
-                if (':' === ($s[$i += $at] ?? 0)) {
-                    // Skip past the comment and string token, and check to see if `;` or `}` token exists before the
-                    // next `{`. In that case, the current stream must be a declaration syntax.
-                    $n = $i + 1;
-                    while ($n < $limit) {
-                        if ('/' === $s[$n += \strspn($s, c1, $n)] && '*' === ($s[$n + 1] ?? 0)) {
-                            if (false === ($at = \strpos($s, '*/', $n + 2))) {
-                                $n = $limit;
-                                break;
-                            }
-                            $n = $at + 2;
-                            continue;
-                        }
-                        if (false !== \strpos(c2, $s[$n] ?? 0)) {
-                            $q = $s[$n++];
-                            while ($n < $limit) {
-                                if ($q === ($s[$n += \strcspn($s, c3 . $q, $n)] ?? 0)) {
-                                    ++$n;
-                                    break;
-                                }
-                                $n += 2;
-                            }
-                            continue;
-                        }
-                        break;
-                    }
-                    // Must be a declaration syntax
-                    if (false !== \strpos(';}', $s[$n + \strcspn($s, ';}{', $n)] ?? 0)) {
-                        $r[] = $c;
-                        $r[] = $s[$i++];
-                        continue;
-                    }
-                    // Must be a selector syntax
-                    $c .= \substr($s, $i, $at = \strcspn($s, c4, $i + 1) + 1);
-                    $i += $at;
-                }
-                if (false !== \strpos('([', $s[$i] ?? "\0")) {
-                    $c .= $s[$i++];
-                }
-                $r[] = $c;
-                continue;
+                $i += $at;
+            } else {
+                $c = $s[$i++];
             }
-            if (':' === $c && ($at = \strcspn($s, \strtr(c4, [':' => ""]), $i + 1))) {
-                $c .= \substr($s, ++$i, $at);
-                if (false !== \strpos('([', $s[$i += $at] ?? "\0")) {
-                    $c .= $s[$i++];
-                }
+            // Pseudo-class / pseudo-element
+            if (':' === ($s[$i] ?? 0) && false === \strpos(c1, $s[$i + 1] ?? c0)) {
+                $at = \strcspn($s, \strtr(c4, [':' => ""]), $i + 1);
+                $c .= \substr($s, $i, $at + 1);
+                $i += $at + 1;
+            }
+            // Closing bracket followed by its contents
+            if (false !== \strpos(')]', $c[0] ?? c0)) {
+                $at = \strcspn($s, c1, $i);
+                $c .= \substr($s, $i, $at);
+                $i += $at;
+            }
+            // Opening bracket
+            if (false !== \strpos('([', $s[$i] ?? c0)) {
+                $c .= $s[$i++];
             }
             $r[] = $c;
-            ++$i;
         }
         return $r;
     }
@@ -343,7 +317,7 @@ namespace x\minify\x\css {
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
                 if (0 === $v[0]) {
-                    if (false === \strpos('!*', $v[1][2] ?? "\0") && false === \strpos($v[1], '@cc_on') && false === \strpos($v[1], '@license')) {
+                    if (false === \strpos('!*', $v[1][2] ?? c0) && false === \strpos($v[1], '@cc_on') && false === \strpos($v[1], '@license')) {
                         continue;
                     }
                     if ('/' === $v[1][1]) {
@@ -371,7 +345,7 @@ namespace x\minify\x\css {
                         // <https://mothereff.in/unquoted-attributes>
                         if ("" === $w || '-' === $w || 0 === \strpos($w, '--') || '-' === $w[0] && \strspn($w, '0123456789', 1) || \strspn($w, '0123456789')) {
                             $q = 1;
-                        } else if (\strcspn($w, c3 . c5) !== \strlen($w)) {
+                        } else if (\strcspn($w, c3 . c4) !== \strlen($w)) {
                             $q = 1;
                         } else if (\preg_match('~^[-_\x{00a0}-\x{10ffff}]+$~u', $w)) {
                             $q = 0;

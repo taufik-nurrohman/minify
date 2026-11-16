@@ -7,9 +7,10 @@ namespace x\minify\x {
 }
 
 namespace x\minify\x\php {
-    const c111 = " \f\n\r\t\v";
-    const c1 = '!"#$%&()*+,-./:;<=>?@[\]^_`{|}~' . "' \n\r\t";
+    const c0 = "\0";
+    const c1 = " \f\n\r\t\v";
     const c2 = '"' . "'";
+    const c3 = c1 . c2 . '!#$%&()*+,-./:;<=>?@[\]^_`{|}~';
     const m1 = '~[\w\x80-\xff)}\]]\[([' . c2 . '])([+-]?\d+)\1$~';
     const m2 = '~->\{([' . c2 . '])([a-zA-Z_\x80-\xff][\w\x80-\xff]*)\1$~';
     function a(string $s) {
@@ -21,7 +22,7 @@ namespace x\minify\x\php {
             if (\is_array($v)) {
                 $t = $v[0];
                 if (\T_CLOSE_TAG === $t) {
-                    $r[] = [4, \trim($v[1]) . (false !== \strpos(c111, $v[1][-1]) ? "\n" : ""), false];
+                    $r[] = [4, \trim($v[1]) . (false !== \strpos(c1, $v[1][-1]) ? "\n" : ""), false];
                     continue;
                 }
                 if (\T_COMMENT === $t || \T_DOC_COMMENT === $t) {
@@ -88,7 +89,7 @@ namespace x\minify\x\php {
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
                 if (0 === $v[0]) {
-                    if (false === \strpos('!*', $v[1][2] ?? "\0") && false === \strpos($v[1], '@license')) {
+                    if (false === \strpos('!*', $v[1][2] ?? c0) && false === \strpos($v[1], '@license')) {
                         continue;
                     }
                     if ('/' === $v[1][1]) {
@@ -134,7 +135,7 @@ namespace x\minify\x\php {
                         $s = \substr($s, 0, -5) . $n;
                         continue;
                     }
-                    if (false === \strpos(c1, $s[-1]) && '.' !== $n[0]) {
+                    if (false === \strpos(c3, $s[-1]) && '.' !== $n[0]) {
                         $s .= ' ';
                     }
                     $s .= $n;
@@ -198,7 +199,7 @@ namespace x\minify\x\php {
                     $s .= $c;
                     continue;
                 }
-                if (false === \strpos(c1, $v[1][0]) && false === \strpos(c1, $s[-1])) {
+                if (false === \strpos(c3, $v[1][0]) && false === \strpos(c3, $s[-1])) {
                     $s .= ' ';
                 }
                 $s .= $v[1];
@@ -269,7 +270,7 @@ namespace x\minify\x\php {
                 }
                 continue;
             }
-            if (false === \strpos(c1, $v[0]) && false === \strpos(c1, $s[-1])) {
+            if (false === \strpos(c3, $v[0]) && false === \strpos(c3, $s[-1])) {
                 $s .= ' ';
             }
             if ('echo' === $w || 'print' === $w) {

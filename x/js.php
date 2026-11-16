@@ -9,6 +9,7 @@ namespace x\minify\x {
 namespace x\minify\x\js {
     const a1 = ['case' => 1, 'else' => 1, 'in' => 1, 'of' => 1, 'return' => 1, 'throw' => 1, 'yield' => 1];
     const a2 = ['case' => 1, 'delete' => 1, 'return' => 1, 'throw' => 1, 'typeof' => 1, 'void' => 1, 'yield' => 1];
+    const c0 = "\0";
     const c1 = " \f\n\r\t\v";
     const c2 = "'" . '"`';
     const c3 = "\\";
@@ -180,7 +181,7 @@ namespace x\minify\x\js {
             }
             $c = \substr($s, $i, $n = \strcspn($s, c1 . c6, $i));
             // <https://tc39.es/ecma262#prod-SignedInteger>
-            if (false !== \strpos('+-', $s[$i + $n] ?? "\0")) {
+            if (false !== \strpos('+-', $s[$i + $n] ?? c0)) {
                 // <https://tc39.es/ecma262#prod-ExponentIndicator>
                 if (false !== \strpos('Ee', $c[-1]) && \is_numeric(\strtr(\substr($c, 0, -1), ['_' => ""]))) {
                     $c .= \substr($s, $i + $n, $m = \strcspn($s, c1 . c6, $i + $n + 1) + 1);
@@ -189,7 +190,7 @@ namespace x\minify\x\js {
             }
             $i += $n;
             if ("" !== $c) {
-                if (false !== \strpos(c4, $c[0]) || '.' === $c[0] && false !== \strpos(c4, $c[1] ?? "\0")) {
+                if (false !== \strpos(c4, $c[0]) || '.' === $c[0] && false !== \strpos(c4, $c[1] ?? c0)) {
                     $pat = 0;
                     $r[] = [1, $c];
                     continue;
@@ -245,7 +246,7 @@ namespace x\minify\x\js {
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
                 if (0 === $v[0]) {
-                    if (false === \strpos('!*', $v[1][2] ?? "\0") && false === \strpos($v[1], '@cc_on') && false === \strpos($v[1], '@license')) {
+                    if (false === \strpos('!*', $v[1][2] ?? c0) && false === \strpos($v[1], '@cc_on') && false === \strpos($v[1], '@license')) {
                         continue;
                     }
                     if ('/' === $v[1][1]) {

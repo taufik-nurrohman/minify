@@ -34,9 +34,9 @@ namespace x\minify\x\json {
                 $r[] = \substr($s, $start, ++$i - $start);
                 continue;
             }
-            if ($eat = \strcspn($s, c5, $i)) {
-                $r[] = \substr($s, $i, $eat);
-                $i += $eat;
+            if ($at = \strcspn($s, c5, $i)) {
+                $r[] = \substr($s, $i, $at);
+                $i += $at;
                 continue;
             }
             $r[] = $c;
