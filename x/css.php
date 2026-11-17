@@ -369,15 +369,29 @@ namespace x\minify\x\css {
                 $s .= $v[1];
                 continue;
             }
+            if (':' === $v) {
+                $s .= $v;
+                continue;
+            }
+            // `& &`
+            // `& *`
             // `& :asdf`
+            // `) &`
+            // `) *`
             // `) :asdf`
+            // `* &`
+            // `* *`
             // `* :asdf`
+            // `] &`
+            // `] *`
             // `] :asdf`
+            // `asdf &`
+            // `asdf *`
             // `asdf :asdf`
-            if (':' === $v[0] && ($v[1] ?? 0) && $s && false === \strpos('+,;>}~', $s[-1])) {
+            if ((':' === $v[0] && ($v[1] ?? 0) || false !== \strpos('&*[', $v[0])) && "" !== $s && false === \strpos('+,;>}~', $s[-1])) {
                 $s .= ' ';
             }
-            if (false !== \strpos('),:;]{}', $v[0])) {
+            if (false !== \strpos('(),;[]{}', $v[0])) {
                 if (')' === $v) {
                     // `(asdf,asdf,)` → `(asdf,asdf)`
                     $s = \rtrim($s, ',');
@@ -385,27 +399,10 @@ namespace x\minify\x\css {
                     // `{asdf:asdf;}` → `{asdf:asdf}`
                     $s = \rtrim($s, ';');
                 }
-                // `asdf)`
-                // `asdf,`
-                // `asdf:`
-                // `asdf;`
-                // `asdf]`
-                // `asdf{`
-                // `asdf}`
                 $s .= $v;
                 continue;
             }
-            if ("" !== $s && false !== \strpos('(+,:;>[{}~', $s[-1])) {
-                // `(asdf`
-                // `+asdf`
-                // `,asdf`
-                // `:asdf`
-                // `;asdf`
-                // `>asdf`
-                // `[asdf`
-                // `{asdf`
-                // `}asdf`
-                // `~asdf`
+            if ("" !== $s && false !== \strpos(c4, $s[-1])) {
                 $s .= $v;
                 continue;
             }
