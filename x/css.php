@@ -248,7 +248,7 @@ namespace x\minify\x\css {
             // `asdf &`
             // `asdf *`
             // `asdf :asdf`
-            if ((':' === $v[0] && ($v[1] ?? 0) || false !== \strpos('&*[', $v[0])) && "" !== $s && false === \strpos('+,;>}~', $s[-1])) {
+            if ("" !== $s && false === \strpos('+,;>{}~:', $s[-1])) {
                 $s .= ' ';
             }
             if (false !== \strpos('(),;[]{}', $v[0])) {
