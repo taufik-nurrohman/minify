@@ -229,51 +229,27 @@ namespace x\minify\x\css {
                 $s .= $v[1];
                 continue;
             }
-            if (':' === $v) {
+            if (')' === $v) {
+                $s = \rtrim($s, ',');
+            } else if ('}' === $v) {
+                $s = \rtrim($s, ';');
+            }
+            if (false !== \strpos(')]+,/:;<=>{}~', $v)) {
                 $s .= $v;
                 continue;
             }
-            // `& &`
-            // `& *`
-            // `& :asdf`
-            // `) &`
-            // `) *`
-            // `) :asdf`
-            // `* &`
-            // `* *`
-            // `* :asdf`
-            // `] &`
-            // `] *`
-            // `] :asdf`
-            // `asdf &`
-            // `asdf *`
-            // `asdf :asdf`
-            if ("" !== $s && false === \strpos('+,;>{}~:', $s[-1])) {
+            if (false !== \strpos(')]', $v[0])) {
+                $s .= $v;
+                continue;
+            }
+            if ("" !== $s) {
+                if (false !== \strpos('([+,/:;<=>{}~', $s[-1])) {
+                    $s .= $v;
+                    continue;
+                }
                 $s .= ' ';
             }
-            if (false !== \strpos('(),;[]{}', $v[0])) {
-                if (')' === $v) {
-                    // `(asdf,asdf,)` → `(asdf,asdf)`
-                    $s = \rtrim($s, ',');
-                } else if ('}' === $v) {
-                    // `{asdf:asdf;}` → `{asdf:asdf}`
-                    $s = \rtrim($s, ';');
-                }
-                $s .= $v;
-                continue;
-            }
-            if ("" !== $s && false !== \strpos(c4, $s[-1])) {
-                $s .= $v;
-                continue;
-            }
-            if (false !== \strpos('+>~', $v)) {
-                // `asdf+`
-                // `asdf>`
-                // `asdf~`
-                $s .= $v;
-                continue;
-            }
-            $s .= ("" !== $s ? ' ' : "") . $v;
+            $s .= $v;
         }
         return $s;
     }
