@@ -17,7 +17,6 @@ namespace x\minify\x\css {
         $i = 0;
         $limit = \strlen($s);
         while ($i < $limit) {
-            // Skip white-space
             $i += \strspn($s, c1, $i);
             if ($i >= $limit) {
                 break;
@@ -26,80 +25,7 @@ namespace x\minify\x\css {
             // <https://www.w3.org/TR/css-syntax-3#consume-comment>
             if ('/' === $c && '*' === ($s[$i + 1] ?? 0)) {
                 if (false !== ($at = \strpos($s, '*/', $i + 2))) {
-                    $r[] = [0, \substr($s, $i, $at + 2 - $i)];
-                    $i = $at + 2;
-                    continue;
-                }
-                // Broken
-                $r[] = [0, \substr($s, $i)];
-                break;
-            }
-            // <https://www.w3.org/TR/css-syntax-3#consume-string-token>
-            if (false !== \strpos(c2, $c)) {
-                $start = $i++;
-                while ($i < $limit) {
-                    if ($c === ($s[$i += \strcspn($s, c3 . $c, $i)] ?? 0)) {
-                        break;
-                    }
-                    $i += 2;
-                }
-                $r[] = [2, \substr($s, $start, ++$i - $start)];
-                continue;
-            }
-            // Always a token of its own
-            if (false !== \strpos('{};,<>+~', $c)) {
-                $r[] = $c;
-                ++$i;
-                continue;
-            }
-            // Combined token: `)` or `]` (any number), then word characters, then at most one `(` or `[`
-            $start = $i;
-            $i += \strspn($s, ')]', $i);
-            while ($i < $limit) {
-                $c = $s[$i];
-                // Escape, e.g. `\+` or `\31 `
-                if (c3 === $c) {
-                    if ($n = \strspn($s, '0123456789abcdefABCDEF', $i + 1)) {
-                        $i += 1 + \min($n, 6);
-                        // A single white-space after a hex escape belongs to the escape
-                        if (false !== \strpos(c1, $s[$i] ?? c0)) {
-                            ++$i;
-                        }
-                    } else {
-                        $i += 2;
-                    }
-                    continue;
-                }
-                // `/` is a word character unless it starts a comment
-                if ('/' === $c) {
-                    if ('*' === ($s[$i + 1] ?? 0)) {
-                        break;
-                    }
-                    ++$i;
-                    continue;
-                }
-                if (false !== \strpos(c1 . c2 . '{};,<>+~()[]', $c)) {
-                    break;
-                }
-                $i += \strcspn($s, c1 . c2 . '{};,<>+~()[]\\/', $i);
-            }
-            if (false !== \strpos('([', $s[$i] ?? c0)) {
-                ++$i;
-            }
-            $r[] = \substr($s, $start, $i - $start);
-        }
-        return $r;
-    }
-    function a2(string $s) {
-        $r = [];
-        $i = 0;
-        $limit = \strlen($s);
-        while ($i < $limit) {
-            $c = $s[$i += \strspn($s, c1, $i)];
-            // <https://www.w3.org/TR/css-syntax-3#consume-comment>
-            if ('/' === $c && '*' === ($s[$i + 1] ?? 0)) {
-                if (false !== ($at = \strpos($s, '*/', $i + 2))) {
-                    $r[] = [0, \substr($s, $i, $at - $i)];
+                    $r[] = [0, \substr($s, $i, ($at += 2) - $i)];
                     $i = $at;
                     continue;
                 }
@@ -119,6 +45,12 @@ namespace x\minify\x\css {
                 $r[] = [2, \substr($s, $start, ++$i - $start)];
                 continue;
             }
+            // Always a token of its own
+            if (false !== \strpos('+,;<>{}~', $c)) {
+                $r[] = $c;
+                ++$i;
+                continue;
+            }
             // Consume any token or combination of token(s) until it reaches a character listed in `c4`. This tokenizer
             // does not care about proper CSS syntax tokenization. For example, having an input already condensed like
             // `asdf+asdf(asdf):asdf{asdf:asdf;}` would result in `['asdf+asdf(', 'asdf', '):asdf', '{', …]` instead of
@@ -127,6 +59,49 @@ namespace x\minify\x\css {
             // in the original input. If so, it will be tokenized as a separate item. Else, it will be concatenated with
             // the previously tokenized item. This ensures that a space will be added only before a token that starts
             // with a `:` or `[`, because `asdf:asdf` is not the same as `asdf :asdf`.
+            $start = $i;
+            $i += \strspn($s, ')]', $i);
+            while ($i < $limit) {
+                $c = $s[$i];
+                // Escape, e.g. `\+` or `\31 `
+                if (c3 === $c) {
+                    if ($n = \strspn($s, '0123456789ABCDEFabcdef', $i + 1)) {
+                        $i += 1 + \min($n, 6);
+                        // A single white-space after a hex escape belongs to the escape
+                        if (false !== \strpos(c1, $s[$i] ?? c0)) {
+                            ++$i;
+                        }
+                    } else {
+                        $i += 2;
+                    }
+                    continue;
+                }
+                // `/` is a word character unless it starts a comment
+                if ('/' === $c) {
+                    if ('*' === ($s[$i + 1] ?? 0)) {
+                        break;
+                    }
+                    ++$i;
+                    continue;
+                }
+                if (false !== \strpos(c1 . c2 . '()+,;<>[]{}~', $c)) {
+                    break;
+                }
+                $i += \strcspn($s, c1 . c2 . '()+,/;<>[]~', $i);
+            }
+            if (false !== \strpos('([', $s[$i] ?? c0)) {
+                ++$i;
+            }
+            $r[] = \substr($s, $start, $i - $start);
+        }
+        return $r;
+    }
+    function a2(string $s) {
+        $r = [];
+        $i = 0;
+        $limit = \strlen($s);
+        while ($i < $limit) {
+            $c = $s[$i += \strspn($s, c1, $i)];
             if ($at = \strcspn($s, c4, $i)) {
                 $c = \substr($s, $i, $at);
                 $i += $at;
