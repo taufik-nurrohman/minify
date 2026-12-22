@@ -1,0 +1,17 @@
+.asdf\+asdf {
+  asdf : asdf ;
+}
+
+.asdf\2b asdf {
+  asdf : asdf ;
+}
+
+.asdf\2b
+
+  asdf {
+    asdf : asdf ;
+  }
+
+.asdf\00002basdf {
+  asdf : asdf ;
+}

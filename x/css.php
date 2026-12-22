@@ -16,6 +16,54 @@ namespace x\minify\x\css {
         $r = [];
         $i = 0;
         $limit = \strlen($s);
+        // Cached result of the forward scan: position and kind of the first `{`, `;` or `}`
+        $tPos = -1;
+        $tChr = '';
+        // Is the `:` at/after $p part of a declaration (first terminator is not `{`)?
+        $isDecl = static function (int $p) use ($s, $limit, &$tPos, &$tChr): bool {
+            // Any position up to the cached terminator has the same first terminator
+            if ($p <= $tPos) {
+                return '{' !== $tChr;
+            }
+            while ($p < $limit) {
+                $p += \strcspn($s, '{;}/' . c2 . c3, $p);
+                if ($p >= $limit) {
+                    break;
+                }
+                $c = $s[$p];
+                if (c3 === $c) { // escape
+                    $p += 2;
+                    continue;
+                }
+                if ('/' === $c) {
+                    if ('*' === ($s[$p + 1] ?? 0)) { // comment
+                        $p = false === ($at = \strpos($s, '*/', $p + 2)) ? $limit : $at + 2;
+                    } else {
+                        ++$p;
+                    }
+                    continue;
+                }
+                if (false !== \strpos(c2, $c)) { // string
+                    $q = $p + 1;
+                    while ($q < $limit) {
+                        $q += \strcspn($s, c3 . $c, $q);
+                        if ($c === ($s[$q] ?? 0)) {
+                            break;
+                        }
+                        $q += 2;
+                    }
+                    $p = $q + 1;
+                    continue;
+                }
+                $tPos = $p;
+                $tChr = $c;
+                return '{' !== $c;
+            }
+            // No terminator at all (e.g. a bare `style=""` value): treat as declaration
+            $tPos = $limit;
+            $tChr = '';
+            return true;
+        };
         while ($i < $limit) {
             $i += \strspn($s, c1, $i);
             if ($i >= $limit) {
@@ -51,6 +99,11 @@ namespace x\minify\x\css {
                 ++$i;
                 continue;
             }
+            if (':' === $c && $isDecl($i)) {
+                $r[] = $c;
+                ++$i;
+                continue;
+            }
             // Consume any token or combination of token(s) until it reaches a character listed in `c4`. This tokenizer
             // does not care about proper CSS syntax tokenization. For example, having an input already condensed like
             // `asdf+asdf(asdf):asdf{asdf:asdf;}` would result in `['asdf+asdf(', 'asdf', '):asdf', '{', …]` instead of
@@ -63,17 +116,13 @@ namespace x\minify\x\css {
             $i += \strspn($s, ')]', $i);
             while ($i < $limit) {
                 $c = $s[$i];
-                // Escape, e.g. `\+` or `\31 `
-                if (c3 === $c) {
-                    if ($n = \strspn($s, '0123456789ABCDEFabcdef', $i + 1)) {
-                        $i += 1 + \min($n, 6);
-                        // A single white-space after a hex escape belongs to the escape
-                        if (false !== \strpos(c1, $s[$i] ?? c0)) {
-                            ++$i;
-                        }
-                    } else {
-                        $i += 2;
+                if (':' === $c) {
+                    // Declaration colon ends the current word; the outer loop emits it
+                    if ($i > $start && $isDecl($i)) {
+                        break;
                     }
+                    // Pseudo selector colon stays part of the word
+                    ++$i;
                     continue;
                 }
                 // `/` is a word character unless it starts a comment
@@ -84,10 +133,10 @@ namespace x\minify\x\css {
                     ++$i;
                     continue;
                 }
-                if (false !== \strpos(c1 . c2 . '()+,;<>[]{}~', $c)) {
+                if (false !== \strpos(c1 . c2 . '()+,:;<>[]{}~', $c)) {
                     break;
                 }
-                $i += \strcspn($s, c1 . c2 . '()+,/;<>[]~', $i);
+                $i += \strcspn($s, c1 . c2 . '()+,:;<>[]{}~' . '/', $i);
             }
             if (false !== \strpos('([', $s[$i] ?? c0)) {
                 ++$i;
@@ -157,19 +206,12 @@ namespace x\minify\x\css {
         if (!$a) {
             return null;
         }
-        $calc = 0;
+        $calc = $d = $query = $value = 0;
         $s = "";
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
                 if (0 === $v[0]) {
                     if (false === \strpos('!*', $v[1][2] ?? c0) && false === \strpos($v[1], '@cc_on') && false === \strpos($v[1], '@license')) {
-                        continue;
-                    }
-                    if ('/' === $v[1][1]) {
-                        $c = \ltrim(\substr($v[1], 2));
-                        if ("" !== $c) {
-                            $s .= '//' . $c . (isset($a[$k + 1]) ? "\n" : "");
-                        }
                         continue;
                     }
                     $c = '/*' . \strtr(\substr($v[1], 3), ["\r\n" => "\n", "\r" => "\n"]);
@@ -204,12 +246,43 @@ namespace x\minify\x\css {
                 $s .= $v[1];
                 continue;
             }
+            if (':' === $v) {
+                $value = 1;
+            } else if (';' === $v) {
+                $value = 0;
+            } else if ('@' === $v[0]) {
+                $query = 1;
+            }
             if (')' === $v) {
                 $s = \rtrim($s, ',');
             } else if ('}' === $v) {
                 $s = \rtrim($s, ';');
             }
+            if ($calc || ('(' === $v[-1] && 'calc(' === \substr($v, -5))) {
+                if (\strcspn($v, '()') !== \strlen($v)) {
+                    $calc = \max(0, $calc + \substr_count($v, '(') - \substr_count($v, ')'));
+                }
+            }
+            // <https://www.w3.org/TR/css-values-4#calc-syntax>
+            if ($calc && false !== \strpos('*+-/', $v)) {
+                $s .= ('+' === $v || '-' === $v ? ' ' . $v . ' ' : $v);
+                continue;
+            }
+            // `!important`
+            if ('!' === $v[0]) {
+                $s .= $v;
+                continue;
+            }
             if (false !== \strpos(')]+,/:;<=>{}~', $v)) {
+                if (';' === $v) {
+                    $calc = 0;
+                } else if ('{' === $v) {
+                    $calc = $query = $value = 0;
+                    ++$d;
+                } else if ('}' === $v) {
+                    $calc = $query = $value = 0;
+                    --$d;
+                }
                 $s .= $v;
                 continue;
             }
@@ -218,11 +291,28 @@ namespace x\minify\x\css {
                 continue;
             }
             if ("" !== $s) {
-                if (false !== \strpos('([+,/:;<=>{}~', $s[-1])) {
+                // <https://www.w3.org/TR/selectors-4#attribute-selectors>
+                if (false !== \strpos('$*^|~', $v[0]) && '=' === ($v[1] ?? 0)) {
                     $s .= $v;
                     continue;
                 }
-                $s .= ' ';
+                // `@asdf (asdf: asdf) asdf (` → `@asdf (asdf:asdf)asdf (`
+                // `asdf: asdf(asdf) asdf` → `asdf:asdf(asdf)asdf`
+                if (($query || $value) && ')' === $s[-1] && !$calc) {
+                    $s .= $v;
+                    continue;
+                }
+                if (false !== \strpos(c2 . '([+,/:;<=>{}~', $s[-1])) {
+                    $s .= $v;
+                    continue;
+                }
+                if ($calc && false !== \strpos('*/', $s[-1])) {
+                    $s .= $v;
+                    continue;
+                }
+                if (' ' !== $s[-1]) {
+                    $s .= ' ';
+                }
             }
             $s .= $v;
         }
