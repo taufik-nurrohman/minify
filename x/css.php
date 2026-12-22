@@ -7,11 +7,17 @@ namespace x\minify\x {
 }
 
 namespace x\minify\x\css {
+    // <https://www.w3.org/TR/css-values-4#calc-syntax>
+    const a1 = ['abs' => 1, 'acos' => 1, 'asin' => 1, 'atan' => 1, 'atan2' => 1, 'calc' => 1, 'clamp' => 1, 'cos' => 1, 'exp' => 1, 'hypot' => 1, 'log' => 1, 'max' => 1, 'min' => 1, 'mod' => 1, 'pow' => 1, 'rem' => 1, 'round' => 1, 'sign' => 1, 'sin' => 1, 'sqrt' => 1, 'tan' => 1];
+    const a2 = []; // TODO: length unit(s)
     const c0 = "\0";
     const c1 = " \f\n\r\t\v";
     const c2 = "'" . '"';
     const c3 = "\\";
     const c4 = c1 . c2 . '(),/:;[]{}';
+    const c5 = '+<>~';
+    const c6 = c4 . c5;
+    const c8 = '0123456789';
     function a(string $s) {
         $r = [];
         $i = 0;
@@ -19,55 +25,10 @@ namespace x\minify\x\css {
         // Cached result of the forward scan: position and kind of the first `{`, `;` or `}`
         $tPos = -1;
         $tChr = '';
-        // Is the `:` at/after $p part of a declaration (first terminator is not `{`)?
-        $isDecl = static function (int $p) use ($s, $limit, &$tPos, &$tChr): bool {
-            // Any position up to the cached terminator has the same first terminator
-            if ($p <= $tPos) {
-                return '{' !== $tChr;
-            }
-            while ($p < $limit) {
-                $p += \strcspn($s, '{;}/' . c2 . c3, $p);
-                if ($p >= $limit) {
-                    break;
-                }
-                $c = $s[$p];
-                if (c3 === $c) { // escape
-                    $p += 2;
-                    continue;
-                }
-                if ('/' === $c) {
-                    if ('*' === ($s[$p + 1] ?? 0)) { // comment
-                        $p = false === ($at = \strpos($s, '*/', $p + 2)) ? $limit : $at + 2;
-                    } else {
-                        ++$p;
-                    }
-                    continue;
-                }
-                if (false !== \strpos(c2, $c)) { // string
-                    $q = $p + 1;
-                    while ($q < $limit) {
-                        $q += \strcspn($s, c3 . $c, $q);
-                        if ($c === ($s[$q] ?? 0)) {
-                            break;
-                        }
-                        $q += 2;
-                    }
-                    $p = $q + 1;
-                    continue;
-                }
-                $tPos = $p;
-                $tChr = $c;
-                return '{' !== $c;
-            }
-            // No terminator at all (e.g. a bare `style=""` value): treat as declaration
-            $tPos = $limit;
-            $tChr = '';
-            return true;
-        };
         while ($i < $limit) {
-            $i += \strspn($s, c1, $i);
-            if ($i >= $limit) {
-                break;
+            if ($at = \strspn($s, c1, $i)) {
+                $i += $at;
+                continue;
             }
             $c = $s[$i];
             // <https://www.w3.org/TR/css-syntax-3#consume-comment>
@@ -99,7 +60,7 @@ namespace x\minify\x\css {
                 ++$i;
                 continue;
             }
-            if (':' === $c && $isDecl($i)) {
+            if (':' === $c && d($s, $i, $tPos, $tChr)) {
                 $r[] = $c;
                 ++$i;
                 continue;
@@ -118,7 +79,7 @@ namespace x\minify\x\css {
                 $c = $s[$i];
                 if (':' === $c) {
                     // Declaration colon ends the current word; the outer loop emits it
-                    if ($i > $start && $isDecl($i)) {
+                    if ($i > $start && d($s, $i, $tPos, $tChr)) {
                         break;
                     }
                     // Pseudo selector colon stays part of the word
@@ -133,10 +94,10 @@ namespace x\minify\x\css {
                     ++$i;
                     continue;
                 }
-                if (false !== \strpos(c1 . c2 . '()+,:;<>[]{}~', $c)) {
+                if (false !== \strpos(c6, $c)) {
                     break;
                 }
-                $i += \strcspn($s, c1 . c2 . '()+,:;<>[]{}~' . '/', $i);
+                $i += \strcspn($s, c6, $i);
             }
             if (false !== \strpos('([', $s[$i] ?? c0)) {
                 ++$i;
@@ -145,46 +106,52 @@ namespace x\minify\x\css {
         }
         return $r;
     }
-    function a2(string $s) {
-        $r = [];
-        $i = 0;
-        $limit = \strlen($s);
-        while ($i < $limit) {
-            $c = $s[$i += \strspn($s, c1, $i)];
-            if ($at = \strcspn($s, c4, $i)) {
-                $c = \substr($s, $i, $at);
-                $i += $at;
-            } else {
-                $c = $s[$i++];
-            }
-            if (':' === $c) {
-                // TODO: Check if this is a declaration or selector
-                if ($at = \strcspn($s, \strtr(c4, [':' => ""]), $i)) {
-                    $c .= \substr($s, $i, $at);
-                    $i += $at;
-                }
-            } else if (':' === ($s[$i] ?? 0) && false === \strpos(c1, $s[$i + 1] ?? c0)) {
-                if ($at = \strcspn($s, \strtr(c4, [':' => ""]), $i + 1)) {
-                    $c .= \substr($s, $i, ++$at);
-                    $i += $at;
-                }
-            }
-            // `asdf(`
-            // `asdf[`
-            if (false !== \strpos('([', $s[$i] ?? c0)) {
-                $c .= $s[$i++];
-            }
-            // `)asdf`
-            // `]asdf`
-            if (false !== \strpos(')]', $c[0] ?? c0)) {
-                if ($at = \strcspn($s, c1, $i)) {
-                    $c .= \substr($s, $i, $at);
-                    $i += $at;
-                }
-            }
-            $r[] = $c;
+    // Is the `:` at/after $p part of a declaration (first terminator is not `{`)?
+    // $tPos and $tChr cache the result of the forward scan: position and kind of the first `{`, `;` or `}`
+    function d(string $s, int $p, int &$tPos, string &$tChr): bool {
+        // Any position up to the cached terminator has the same first terminator
+        if ($p <= $tPos) {
+            return '{' !== $tChr;
         }
-        return $r;
+        $limit = \strlen($s);
+        while ($p < $limit) {
+            $p += \strcspn($s, '{;}/' . c2 . c3, $p);
+            if ($p >= $limit) {
+                break;
+            }
+            $c = $s[$p];
+            if (c3 === $c) { // escape
+                $p += 2;
+                continue;
+            }
+            if ('/' === $c) {
+                if ('*' === ($s[$p + 1] ?? 0)) { // comment
+                    $p = false === ($at = \strpos($s, '*/', $p + 2)) ? $limit : $at + 2;
+                } else {
+                    ++$p;
+                }
+                continue;
+            }
+            if (false !== \strpos(c2, $c)) { // string
+                $q = $p + 1;
+                while ($q < $limit) {
+                    $q += \strcspn($s, c3 . $c, $q);
+                    if ($c === ($s[$q] ?? 0)) {
+                        break;
+                    }
+                    $q += 2;
+                }
+                $p = $q + 1;
+                continue;
+            }
+            $tPos = $p;
+            $tChr = $c;
+            return '{' !== $c;
+        }
+        // No terminator at all (e.g. a bare `style=""` value): treat as declaration
+        $tPos = $limit;
+        $tChr = '';
+        return true;
     }
     function n2t(array $a, int $k, int &$at = 0) {
         $r = $a[++$k] ?? 0;
@@ -206,7 +173,7 @@ namespace x\minify\x\css {
         if (!$a) {
             return null;
         }
-        $calc = $d = $query = $value = 0;
+        $calc = $query = $value = 0;
         $s = "";
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
@@ -230,7 +197,7 @@ namespace x\minify\x\css {
                         $q = 0;
                         $w = v($v[1]);
                         // <https://mothereff.in/unquoted-attributes>
-                        if ("" === $w || '-' === $w || 0 === \strpos($w, '--') || '-' === $w[0] && \strspn($w, '0123456789', 1) || \strspn($w, '0123456789')) {
+                        if ("" === $w || '-' === $w || 0 === \strpos($w, '--') || '-' === $w[0] && \strspn($w, c8, 1) || \strspn($w, c8)) {
                             $q = 1;
                         } else if (\strcspn($w, c3 . c4) !== \strlen($w)) {
                             $q = 1;
@@ -258,7 +225,7 @@ namespace x\minify\x\css {
             } else if ('}' === $v) {
                 $s = \rtrim($s, ';');
             }
-            if ($calc || ('(' === $v[-1] && 'calc(' === \substr($v, -5))) {
+            if ($calc || ('(' === $v[-1] && isset(a1[\substr($v, 0, -1)]))) {
                 if (\strcspn($v, '()') !== \strlen($v)) {
                     $calc = \max(0, $calc + \substr_count($v, '(') - \substr_count($v, ')'));
                 }
@@ -273,24 +240,30 @@ namespace x\minify\x\css {
                 $s .= $v;
                 continue;
             }
-            if (false !== \strpos(')]+,/:;<=>{}~', $v)) {
-                if (';' === $v) {
-                    $calc = 0;
-                } else if ('{' === $v) {
-                    $calc = $query = $value = 0;
-                    ++$d;
-                } else if ('}' === $v) {
-                    $calc = $query = $value = 0;
-                    --$d;
-                }
-                $s .= $v;
-                continue;
-            }
             if (false !== \strpos(')]', $v[0])) {
                 $s .= $v;
                 continue;
             }
+            if (false !== \strpos('+,/:;<=>{}~', $v)) {
+                if (';' === $v) {
+                    $calc = 0;
+                } else if ('{' === $v) {
+                    $calc = $query = $value = 0;
+                } else if ('}' === $v) {
+                    $calc = $query = $value = 0;
+                }
+                $s .= $v;
+                continue;
+            }
             if ("" !== $s) {
+                if ($calc && false !== \strpos('*/', $s[-1])) {
+                    $s .= $v;
+                    continue;
+                }
+                if (false !== \strpos(c2 . '([+,/:;<=>{}~', $s[-1])) {
+                    $s .= $v;
+                    continue;
+                }
                 // <https://www.w3.org/TR/selectors-4#attribute-selectors>
                 if (false !== \strpos('$*^|~', $v[0]) && '=' === ($v[1] ?? 0)) {
                     $s .= $v;
@@ -299,14 +272,6 @@ namespace x\minify\x\css {
                 // `@asdf (asdf: asdf) asdf (` → `@asdf (asdf:asdf)asdf (`
                 // `asdf: asdf(asdf) asdf` → `asdf:asdf(asdf)asdf`
                 if (($query || $value) && ')' === $s[-1] && !$calc) {
-                    $s .= $v;
-                    continue;
-                }
-                if (false !== \strpos(c2 . '([+,/:;<=>{}~', $s[-1])) {
-                    $s .= $v;
-                    continue;
-                }
-                if ($calc && false !== \strpos('*/', $s[-1])) {
                     $s .= $v;
                     continue;
                 }

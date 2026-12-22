@@ -19,13 +19,13 @@ namespace x\minify\x\xml {
         $i = 0;
         $limit = \strlen($s);
         while ($i < $limit) {
-            $c = $s[$i];
             if ($at = \strspn($s, c1, $i)) {
-                if ('<' === $s[$i + $at]) {
+                if ($at + $i < $limit && '<' === $s[$at + $i]) {
                     $i += $at;
                     continue;
                 }
             }
+            $c = $s[$i];
             if ('<' === $c) {
                 if ('!' === ($s[$i + 1] ?? 0)) {
                     // <https://www.w3.org/TR/xml#NT-Comment>

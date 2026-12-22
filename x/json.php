@@ -21,7 +21,11 @@ namespace x\minify\x\json {
         $i = 0;
         $limit = \strlen($s);
         while ($i < $limit) {
-            $c = $s[$i += \strspn($s, c1, $i)];
+            if ($at = \strspn($s, c1, $i)) {
+                $i += $at;
+                continue;
+            }
+            $c = $s[$i];
             if (c2 === $c) {
                 $start = $i++;
                 while ($i < $limit) {

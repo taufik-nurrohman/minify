@@ -56,7 +56,11 @@ namespace x\minify\x\js {
                 $r[] = [2, \substr($s, $start), false];
                 continue;
             }
-            $c = $s[$i += \strspn($s, c1, $i)] ?? 0;
+            if ($at = \strspn($s, c1, $i)) {
+                $i += $at;
+                continue;
+            }
+            $c = $s[$i];
             // <https://tc39.es/ecma262#prod-annexB-SingleLineHTMLCloseComment>
             if ('-' === $c && 0 === \substr_compare($s, '->', $i + 1, 2) && ($at = \strcspn($s, "\n\r", $i))) {
                 $r[] = [0, \substr($s, $i, $at)];
