@@ -1,0 +1,25 @@
+element:pseudo ,
+element:pseudo( argument , argument , argument , ) ,
+element :pseudo ,
+element :pseudo( argument , argument , argument , ) {
+  property : value ;
+  property: value ;
+  element:pseudo ,
+  element:pseudo( argument , argument , argument , ) ,
+  element :pseudo ,
+  element :pseudo( argument , argument , argument , ) {
+    property : value ;
+    property: value ;
+    property:value ;
+  }
+  property:value ;
+}
+
+@query ( property : value ) query ( property: value ) query ( property:value ) {
+  element :pseudo ,
+  element:pseudo {
+    property : value ;
+    property: value ;
+    property:value;
+  }
+}

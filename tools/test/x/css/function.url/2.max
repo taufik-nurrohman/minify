@@ -1,0 +1,11 @@
+asdf {
+  asdf : url( /* asdf */ http://asdf ) ;
+  asdf : url( /* asdf */ "http://asdf" ) ;
+  asdf : url( /* asdf */ 'http://asdf' ) ;
+  asdf : url( /* asdf */ "http://asdf?asdf=(asdf)" ) ;
+  asdf : url( /* asdf */ 'http://asdf?asdf=(asdf)' ) ;
+  asdf : url( /* asdf */ "./asdf" ) ;
+  asdf : url( /* asdf */ './asdf' ) ;
+  asdf : url( /* asdf */ "./asdf'" ) ;
+  asdf : url( /* asdf */ './asdf"' ) ;
+}

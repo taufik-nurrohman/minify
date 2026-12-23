@@ -1,0 +1,26 @@
+@keyframes asdf {
+  from {
+    asdf : asdf ;
+  }
+  to {
+    asdf : asdf ;
+  }
+}
+
+@keyframes asdf {
+  0% {
+    asdf : 0px 0% ;
+  }
+  0.0% {
+    asdf : 0px 0% ;
+  }
+  0.1% {
+    asdf : 0px 0% ;
+  }
+  1.0% {
+    asdf : 0px 0% ;
+  }
+  1.1% {
+    asdf : 0px 0% ;
+  }
+}

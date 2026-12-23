@@ -74,7 +74,7 @@ $s .= '<legend>';
 $s .= 'Type';
 $s .= '</legend>';
 $s .= '<input name="batch" type="hidden" value="' . htmlspecialchars($batch) . '">';
-$s .= '<p>';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
 foreach (glob(PATH . D . 'x' . D . '*', GLOB_ONLYDIR) as $k => $v) {
     $s .= 0 === $k ? "" : ' ';
     $s .= '<button' . ($x === ($n = basename($v)) ? ' disabled' : "") . ' name="x" type="submit" value="' . htmlspecialchars($n) . '">';
@@ -82,7 +82,7 @@ foreach (glob(PATH . D . 'x' . D . '*', GLOB_ONLYDIR) as $k => $v) {
     $s .= '</button>';
 }
 $s .= '</p>';
-$s .= '<p>';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
 $s .= '<select name="view">';
 foreach (['source', 'token'] as $v) {
     $s .= '<option' . ($v === $view ? ' selected' : "") . ' value="' . $v . '">';
@@ -102,7 +102,7 @@ $s .= '<fieldset>';
 $s .= '<legend>';
 $s .= 'Batch';
 $s .= '</legend>';
-$s .= '<p>';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
 $s .= '<button' . ('*' === $batch ? ' disabled' : "") . ' name="batch" type="submit" value="*">';
 $s .= '*';
 $s .= '</button>';
@@ -112,7 +112,7 @@ foreach (glob(PATH . D . 'x' . D . $x . D . '*', GLOB_ONLYDIR) as $k => $v) {
     $s .= htmlspecialchars($n);
     $s .= '</button>';
 }
-$s .= '<p>';
+$s .= '</p>';
 $s .= '<input name="view" type="hidden" value="' . htmlspecialchars($view) . '">';
 $s .= '<input name="x" type="hidden" value="' . htmlspecialchars($x) . '">';
 $s .= '</fieldset>';

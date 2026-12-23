@@ -9,28 +9,34 @@ namespace x\minify\x {
 namespace x\minify\x\css {
     // <https://www.w3.org/TR/css-values-4#calc-syntax>
     const a1 = ['abs' => 1, 'acos' => 1, 'asin' => 1, 'atan' => 1, 'atan2' => 1, 'calc' => 1, 'clamp' => 1, 'cos' => 1, 'exp' => 1, 'hypot' => 1, 'log' => 1, 'max' => 1, 'min' => 1, 'mod' => 1, 'pow' => 1, 'rem' => 1, 'round' => 1, 'sign' => 1, 'sin' => 1, 'sqrt' => 1, 'tan' => 1];
-    const a2 = []; // TODO: length unit(s)
+    // <https://www.w3.org/TR/css-values-3#lengths>
+    const a2 = ['cap' => 1, 'ch' => 1, 'cm' => 1, 'cqb' => 1, 'cqh' => 1, 'cqi' => 1, 'cqmax' => 1, 'cqmin' => 1, 'cqw' => 1, 'dvb' => 1, 'dvh' => 1, 'dvi' => 1, 'dvmax' => 1, 'dvmin' => 1, 'dvw' => 1, 'em' => 1, 'ex' => 1, 'ic' => 1, 'in' => 1, 'lh' => 1, 'lvb' => 1, 'lvh' => 1, 'lvi' => 1, 'lvmax' => 1, 'lvmin' => 1, 'lvw' => 1, 'mm' => 1, 'pc' => 1, 'pt' => 1, 'px' => 1, 'q' => 1, 'rcap' => 1, 'rch' => 1, 'rem' => 1, 'rex' => 1, 'ric' => 1, 'rlh' => 1, 'svb' => 1, 'svh' => 1, 'svi' => 1, 'svmax' => 1, 'svmin' => 1, 'svw' => 1, 'vb' => 1, 'vh' => 1, 'vi' => 1, 'vmax' => 1, 'vmin' => 1, 'vw' => 1];
+    const a3 = ['#000080' => 'navy', '#008000' => 'green', '#008080' => 'teal', '#4b0082' => 'indigo', '#800000' => 'maroon', '#800080' => 'purple', '#808000' => 'olive', '#808080' => 'gray', '#a0522d' => 'sienna', '#a52a2a' => 'brown', '#c0c0c0' => 'silver', '#cd853f' => 'peru', '#d2b48c' => 'tan', '#da70d6' => 'orchid', '#dda0dd' => 'plum', '#ee82ee' => 'violet', '#f00' => 'red', '#f0e68c' => 'khaki', '#f0ffff' => 'azure', '#f5deb3' => 'wheat', '#f5f5dc' => 'beige', '#fa8072' => 'salmon', '#faf0e6' => 'linen', '#ff6347' => 'tomato', '#ff7f50' => 'coral', '#ffa500' => 'orange', '#ffc0cb' => 'pink', '#ffd700' => 'gold', '#ffe4c4' => 'bisque', '#fffafa' => 'snow', '#fffff0' => 'ivory'];
+    const a4 = ['aliceblue' => '#f0f8ff', 'antiquewhite' => '#faebd7', 'aquamarine' => '#7fffd4', 'black' => '#000', 'blanchedalmond' => '#ffebcd', 'blueviolet' => '#8a2be2', 'burlywood' => '#deb887', 'cadetblue' => '#5f9ea0', 'chartreuse' => '#7fff00', 'chocolate' => '#d2691e', 'cornflowerblue' => '#6495ed', 'cornsilk' => '#fff8dc', 'darkblue' => '#00008b', 'darkcyan' => '#008b8b', 'darkgoldenrod' => '#b8860b', 'darkgray' => '#a9a9a9', 'darkgreen' => '#006400', 'darkgrey' => '#a9a9a9', 'darkkhaki' => '#bdb76b', 'darkmagenta' => '#8b008b', 'darkolivegreen' => '#556b2f', 'darkorange' => '#ff8c00', 'darkorchid' => '#9932cc', 'darksalmon' => '#e9967a', 'darkseagreen' => '#8fbc8f', 'darkslateblue' => '#483d8b', 'darkslategray' => '#2f4f4f', 'darkslategrey' => '#2f4f4f', 'darkturquoise' => '#00ced1', 'darkviolet' => '#9400d3', 'deeppink' => '#ff1493', 'deepskyblue' => '#00bfff', 'dodgerblue' => '#1e90ff', 'firebrick' => '#b22222', 'floralwhite' => '#fffaf0', 'forestgreen' => '#228b22', 'fuchsia' => '#f0f', 'gainsboro' => '#dcdcdc', 'ghostwhite' => '#f8f8ff', 'goldenrod' => '#daa520', 'greenyellow' => '#adff2f', 'honeydew' => '#f0fff0', 'indianred' => '#cd5c5c', 'lavender' => '#e6e6fa', 'lavenderblush' => '#fff0f5', 'lawngreen' => '#7cfc00', 'lemonchiffon' => '#fffacd', 'lightblue' => '#add8e6', 'lightcoral' => '#f08080', 'lightcyan' => '#e0ffff', 'lightgoldenrodyellow' => '#fafad2', 'lightgray' => '#d3d3d3', 'lightgreen' => '#90ee90', 'lightgrey' => '#d3d3d3', 'lightpink' => '#ffb6c1', 'lightsalmon' => '#ffa07a', 'lightseagreen' => '#20b2aa', 'lightskyblue' => '#87cefa', 'lightslategray' => '#789', 'lightslategrey' => '#789', 'lightsteelblue' => '#b0c4de', 'lightyellow' => '#ffffe0', 'limegreen' => '#32cd32', 'magenta' => '#f0f', 'mediumaquamarine' => '#66cdaa', 'mediumblue' => '#0000cd', 'mediumorchid' => '#ba55d3', 'mediumpurple' => '#9370db', 'mediumseagreen' => '#3cb371', 'mediumslateblue' => '#7b68ee', 'mediumspringgreen' => '#00fa9a', 'mediumturquoise' => '#48d1cc', 'mediumvioletred' => '#c71585', 'midnightblue' => '#191970', 'mintcream' => '#f5fffa', 'mistyrose' => '#ffe4e1', 'moccasin' => '#ffe4b5', 'navajowhite' => '#ffdead', 'olivedrab' => '#6b8e23', 'orangered' => '#ff4500', 'palegoldenrod' => '#eee8aa', 'palegreen' => '#98fb98', 'paleturquoise' => '#afeeee', 'palevioletred' => '#db7093', 'papayawhip' => '#ffefd5', 'peachpuff' => '#ffdab9', 'powderblue' => '#b0e0e6', 'rebeccapurple' => '#639', 'rosybrown' => '#bc8f8f', 'royalblue' => '#4169e1', 'saddlebrown' => '#8b4513', 'sandybrown' => '#f4a460', 'seagreen' => '#2e8b57', 'seashell' => '#fff5ee', 'slateblue' => '#6a5acd', 'slategray' => '#708090', 'slategrey' => '#708090', 'steelblue' => '#4682b4', 'transparent' => '#0000', 'turquoise' => '#40e0d0', 'white' => '#fff', 'whitesmoke' => '#f5f5f5', 'yellow' => '#ff0', 'yellowgreen' => '#9acd32'];
+    const a5 = ['collection' => 1, 'embedded-opentype' => 1, 'opentype' => 2, 'svg' => 1, 'truetype' => 2, 'woff' => 2, 'woff2' => 2];
     const c0 = "\0";
     const c1 = " \f\n\r\t\v";
     const c2 = "'" . '"';
     const c3 = "\\";
     const c4 = c1 . c2 . '(),/:;[]{}';
-    const c5 = '+<>~';
-    const c6 = c4 . c5;
+    const c5 = '+<>|~';
     const c8 = '0123456789';
     function a(string $s) {
-        $r = [];
-        $i = 0;
+        $i = $query = 0;
         $limit = \strlen($s);
-        // Cached result of the forward scan: position and kind of the first `{`, `;` or `}`
-        $tPos = -1;
-        $tChr = '';
+        $peek = [-1, ""];
+        $r = [];
         while ($i < $limit) {
             if ($at = \strspn($s, c1, $i)) {
                 $i += $at;
                 continue;
             }
             $c = $s[$i];
+            if ('@' === $c) {
+                $query = 1;
+            } else if ('{' === $c) {
+                $query = 0;
+            }
             // <https://www.w3.org/TR/css-syntax-3#consume-comment>
             if ('/' === $c && '*' === ($s[$i + 1] ?? 0)) {
                 if (false !== ($at = \strpos($s, '*/', $i + 2))) {
@@ -55,38 +61,37 @@ namespace x\minify\x\css {
                 continue;
             }
             // Always a token of its own
-            if (false !== \strpos('+,;<>{}~', $c)) {
+            if (false !== \strpos(c5 . ',;{}', $c)) {
                 $r[] = $c;
                 ++$i;
                 continue;
             }
-            if (':' === $c && d($s, $i, $tPos, $tChr)) {
+            if (':' === $c && ($query || d($peek, $s, $i, $limit))) {
                 $r[] = $c;
                 ++$i;
                 continue;
             }
             // Consume any token or combination of token(s) until it reaches a character listed in `c4`. This tokenizer
-            // does not care about proper CSS syntax tokenization. For example, having an input already condensed like
-            // `asdf+asdf(asdf):asdf{asdf:asdf;}` would result in `['asdf+asdf(', 'asdf', '):asdf', '{', …]` instead of
-            // `['asdf', '+', 'asdf', '(', 'asdf', ')', ':asdf', '{', …]` as you might expect. This is done for
+            // does not care about proper CSS syntax rule(s). For example, having an input already condensed like
+            // `asdf+asdf(asdf):asdf{asdf:asdf;}` would result in `["asdf+asdf(", "asdf", "):asdf", "{", …]` instead of
+            // `["asdf", "+", "asdf", "(", "asdf", ")", ":asdf", "{", …]` as you might expect. This is done for
             // efficiency and to easily determine if a selector prefix, such as `:` or `[`, was preceded by white-space
             // in the original input. If so, it will be tokenized as a separate item. Else, it will be concatenated with
-            // the previously tokenized item. This ensures that a space will be added only before a token that starts
-            // with a `:` or `[`, because `asdf:asdf` is not the same as `asdf :asdf`.
-            $start = $i;
-            $i += \strspn($s, ')]', $i);
+            // the previously tokenized item. This ensures that, during de-tokenization, a space will only be added
+            // before a token that starts with a `:` or `[`, and after a token that ends with a `)` or `]`.
+            $i += \strspn($s, ')]', $start = $i);
             while ($i < $limit) {
                 $c = $s[$i];
                 if (':' === $c) {
-                    // Declaration colon ends the current word; the outer loop emits it
-                    if ($i > $start && d($s, $i, $tPos, $tChr)) {
+                    // The `:` of declaration ends the current chunk; the outer loop emits it
+                    if ($i > $start && ($query || d($peek, $s, $i, $limit))) {
                         break;
                     }
-                    // Pseudo selector colon stays part of the word
+                    // The `:` of pseudo selector stays part of the chunk
                     ++$i;
                     continue;
                 }
-                // `/` is a word character unless it starts a comment
+                // The `/` is part of the chunk only if it does not start a comment
                 if ('/' === $c) {
                     if ('*' === ($s[$i + 1] ?? 0)) {
                         break;
@@ -94,10 +99,10 @@ namespace x\minify\x\css {
                     ++$i;
                     continue;
                 }
-                if (false !== \strpos(c6, $c)) {
+                if (false !== \strpos(c4, $c)) {
                     break;
                 }
-                $i += \strcspn($s, c6, $i);
+                $i += \strcspn($s, c4, $i);
             }
             if (false !== \strpos('([', $s[$i] ?? c0)) {
                 ++$i;
@@ -106,52 +111,93 @@ namespace x\minify\x\css {
         }
         return $r;
     }
-    // Is the `:` at/after $p part of a declaration (first terminator is not `{`)?
-    // $tPos and $tChr cache the result of the forward scan: position and kind of the first `{`, `;` or `}`
-    function d(string $s, int $p, int &$tPos, string &$tChr): bool {
+    // Determine what type of stream we are currently in: a declaration or a selector. This process involves a forward
+    // peek to look for the literal(s) `;`, `{`, and `}`. This process is a bit expensive, but it is currently only used
+    // when the tokenizer finds a colon. Hence, this function won’t be executed often. Once the colon is correctly set
+    // apart, we can be sure that a colon on its own in the token list is a separator between a property and its value
+    // and not part of a pseudo-selector.
+    function d(array &$peek, string $s, int $i, int $limit) {
         // Any position up to the cached terminator has the same first terminator
-        if ($p <= $tPos) {
-            return '{' !== $tChr;
+        if ($i <= $peek[0]) {
+            return '{' !== $peek[1];
         }
-        $limit = \strlen($s);
-        while ($p < $limit) {
-            $p += \strcspn($s, '{;}/' . c2 . c3, $p);
-            if ($p >= $limit) {
-                break;
+        while ($i < $limit) {
+            if ($at = \strcspn($s, c2 . c3 . '/;{}', $i)) {
+                $i += $at;
             }
-            $c = $s[$p];
-            if (c3 === $c) { // escape
-                $p += 2;
+            $c = $s[$i];
+            // Skip comment(s), escape(s), and string(s)
+            if (c3 === $c) {
+                $i += 2;
                 continue;
             }
             if ('/' === $c) {
-                if ('*' === ($s[$p + 1] ?? 0)) { // comment
-                    $p = false === ($at = \strpos($s, '*/', $p + 2)) ? $limit : $at + 2;
-                } else {
-                    ++$p;
-                }
-                continue;
-            }
-            if (false !== \strpos(c2, $c)) { // string
-                $q = $p + 1;
-                while ($q < $limit) {
-                    $q += \strcspn($s, c3 . $c, $q);
-                    if ($c === ($s[$q] ?? 0)) {
+                if ('*' === ($s[$i + 1] ?? 0)) {
+                    if (false === ($at = \strpos($s, '*/', $i + 2))) {
                         break;
                     }
-                    $q += 2;
+                    $i = $at + 2;
+                    continue;
                 }
-                $p = $q + 1;
+                ++$i;
                 continue;
             }
-            $tPos = $p;
-            $tChr = $c;
+            if (false !== \strpos(c2, $c)) {
+                $eat = $i + 1;
+                while ($eat < $limit) {
+                    $eat += \strcspn($s, c3 . $c, $eat);
+                    if ($c === ($s[$eat] ?? 0)) {
+                        break;
+                    }
+                    $eat += 2;
+                }
+                $i = $eat + 1;
+                continue;
+            }
+            $peek = [$i, $c];
             return '{' !== $c;
         }
-        // No terminator at all (e.g. a bare `style=""` value): treat as declaration
-        $tPos = $limit;
-        $tChr = '';
+        // No terminator at all (e.g. a bare `style="…"` value): treat as a declaration
+        $peek = [$limit, ""];
         return true;
+    }
+    function h(string $s) {
+        $n = \strlen($s = \substr($s, 1));
+        if (!\in_array($n, [3, 4, 6, 8], true)) {
+            return '#' . $s;
+        }
+        if (4 === $n && 'f' === $s[3]) {
+            $s = \substr($s, 0, 3);
+        } else if (8 === $n && 'ff' === \substr($s, 6)) {
+            $s = \substr($s, 0, 6);
+        }
+        $n = \strlen($s);
+        if (6 !== $n && 8 !== $n) {
+            return '#' . $s;
+        }
+        $r = "";
+        for ($i = 0; $i < $n; $i += 2) {
+            if ($s[$i] !== $s[$i + 1]) {
+                return '#' . $s;
+            }
+            $r .= $s[$i];
+        }
+        return '#' . $r;
+    }
+    function n(string $s, $calc) {
+        $r = [""];
+        if ('-' === $s[0]) {
+            $r[0] = '-';
+            $s = \substr($s, 1);
+        }
+        $r[] = \substr($s, 0, $eat = \strspn($s, c8 . '.'));
+        $r[] = \substr($s, $eat);
+        $r[1] = false !== \strpos($r[1], '.') ? \rtrim(\trim($r[1], '0'), '.') : \ltrim($r[1], '0');
+        if ("" === $r[1]) {
+            $r[0] = "";
+            $r[1] = '0';
+        }
+        return $r[0] . $r[1] . ('0' === $r[1] && !$calc && isset(a2[$r[2]]) ? "" : $r[2]);
     }
     function n2t(array $a, int $k, int &$at = 0) {
         $r = $a[++$k] ?? 0;
@@ -209,6 +255,18 @@ namespace x\minify\x\css {
                             continue;
                         }
                     }
+                    // <https://drafts.csswg.org/css-fonts#font-face-src-parsing>
+                    if ('format(' === p2v($a, $k)) {
+                        // TODO
+                        echo json_encode(v($v[1]));
+                        echo '<br>';
+                    }
+                    // <https://www.w3.org/TR/css-values-3#urls>
+                    if ('url(' === p2v($a, $k)) {
+                        // TODO
+                        echo json_encode(v($v[1]));
+                        echo '<br>';
+                    }
                 }
                 $s .= $v[1];
                 continue;
@@ -218,7 +276,7 @@ namespace x\minify\x\css {
             } else if (';' === $v) {
                 $value = 0;
             } else if ('@' === $v[0]) {
-                $query = 1;
+                $query = $v;
             }
             if (')' === $v) {
                 $s = \rtrim($s, ',');
@@ -227,11 +285,13 @@ namespace x\minify\x\css {
             }
             if ($calc || ('(' === $v[-1] && isset(a1[\substr($v, 0, -1)]))) {
                 if (\strcspn($v, '()') !== \strlen($v)) {
+                    // TODO: `calc(…)` may contain comment(s)
                     $calc = \max(0, $calc + \substr_count($v, '(') - \substr_count($v, ')'));
                 }
             }
             // <https://www.w3.org/TR/css-values-4#calc-syntax>
             if ($calc && false !== \strpos('*+-/', $v)) {
+                // “calc” function(s) require a space between the `+` and `-` operator(s)
                 $s .= ('+' === $v || '-' === $v ? ' ' . $v . ' ' : $v);
                 continue;
             }
@@ -240,11 +300,16 @@ namespace x\minify\x\css {
                 $s .= $v;
                 continue;
             }
+            // <https://www.w3.org/TR/selectors-4#attribute-selectors>
+            if ('=' === $v || false !== \strpos('$*^|~', $v[0]) && '=' === ($v[1] ?? 0)) {
+                $s .= $v;
+                continue;
+            }
             if (false !== \strpos(')]', $v[0])) {
                 $s .= $v;
                 continue;
             }
-            if (false !== \strpos('+,/:;<=>{}~', $v)) {
+            if (false !== \strpos(c5 . ',/:;{}', $v)) {
                 if (';' === $v) {
                     $calc = 0;
                 } else if ('{' === $v) {
@@ -255,27 +320,41 @@ namespace x\minify\x\css {
                 $s .= $v;
                 continue;
             }
+            if ($value) {
+                if (isset(a4[$c = \strtolower($v)])) {
+                    $v = a4[$c];
+                } else if ('hsla(' === $c || 'rgba(' === $c) {
+                    $v = \strtr($c, ['a' => ""]);
+                } else if ('transparent' === $c) {
+                    $v = '#0000';
+                } else if ('xyz-d65' === $c && 'color(' === p2v($a, $k)) {
+                    $v = 'xyz';
+                } else if ('#' === $c[0]) {
+                    if (isset(a3[$v = h($c)])) {
+                        $v = a3[$v];
+                    }
+                // Assume a chunk that starts with a number-like as a unit value
+                } else if ('-' === $c[0] && \strspn($c, c8 . '.', 1) || \strspn($c, c8 . '.')) {
+                    $v = n($c, $calc);
+                }
+            }
             if ("" !== $s) {
-                if ($calc && false !== \strpos('*/', $s[-1])) {
+                $z = $s[-1];
+                if (
+                    // `! important`
+                    // `= asdf`
+                    false !== \strpos('!=', $z) ||
+                    // `asdf * asdf`, `asdf / asdf`
+                    $calc && false !== \strpos('*/', $z) ||
+                    // `@asdf (asdf: asdf) asdf (` → `@asdf (asdf:asdf)asdf (`
+                    // `asdf: asdf(asdf) asdf` → `asdf:asdf(asdf)asdf`
+                    !$calc && ($query || $value) && ')' === $z ||
+                    false !== \strpos(c2 . c5 . '([,/:;{}', $z)
+                ) {
                     $s .= $v;
                     continue;
                 }
-                if (false !== \strpos(c2 . '([+,/:;<=>{}~', $s[-1])) {
-                    $s .= $v;
-                    continue;
-                }
-                // <https://www.w3.org/TR/selectors-4#attribute-selectors>
-                if (false !== \strpos('$*^|~', $v[0]) && '=' === ($v[1] ?? 0)) {
-                    $s .= $v;
-                    continue;
-                }
-                // `@asdf (asdf: asdf) asdf (` → `@asdf (asdf:asdf)asdf (`
-                // `asdf: asdf(asdf) asdf` → `asdf:asdf(asdf)asdf`
-                if (($query || $value) && ')' === $s[-1] && !$calc) {
-                    $s .= $v;
-                    continue;
-                }
-                if (' ' !== $s[-1]) {
+                if (' ' !== $z) {
                     $s .= ' ';
                 }
             }
