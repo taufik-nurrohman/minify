@@ -7,6 +7,7 @@ namespace x\minify\x {
 }
 
 namespace x\minify\x\xml {
+    const a1 = [34 => '&quot;', 38 => '&amp;', 39 => '&apos;', 60 => '&lt;', 62 => '&gt;'];
     const c1 = " \f\n\r\t\v";
     const c2 = '"' . "'";
     const c3 = c1 . c2 . '=>';
@@ -19,20 +20,26 @@ namespace x\minify\x\xml {
         $i = 0;
         $limit = \strlen($s);
         while ($i < $limit) {
-            if ($at = \strspn($s, c1, $i)) {
-                if ($at + $i < $limit && '<' === $s[$at + $i]) {
-                    $i += $at;
+            $c = $s[$i];
+            // <https://www.w3.org/TR/xml#NT-Reference>
+            if ('&' === $c) {
+                if (false !== ($at = \strpos($s, ';', $i))) {
+                    $r[] = \substr($s, $i, ++$at - $i);
+                    $i = $at;
                     continue;
                 }
+                // Broken
+                $r[] = \substr($s, $i, $at = \strcspn($s, c1, $i));
+                $i += $at;
+                continue;
             }
-            $c = $s[$i];
             if ('<' === $c) {
                 if ('!' === ($s[$i + 1] ?? 0)) {
                     // <https://www.w3.org/TR/xml#NT-Comment>
                     if (0 === \substr_compare($s, '--', $i + 2, 2)) {
-                        if (false !== ($end = \strpos($s, '-->', $i + 4))) {
-                            $r[] = [0, \substr($s, $i, ($end += 3) - $i)];
-                            $i = $end;
+                        if (false !== ($at = \strpos($s, '-->', $i + 4))) {
+                            $r[] = [0, \substr($s, $i, ($at += 3) - $i)];
+                            $i = $at;
                             continue;
                         }
                         // Broken
@@ -41,9 +48,9 @@ namespace x\minify\x\xml {
                     }
                     // <https://www.w3.org/TR/xml#NT-CDSect>
                     if (0 === \substr_compare($s, '[CDATA[', $i + 2, 7)) {
-                        if (false !== ($end = \strpos($s, ']]>', $i + 7))) {
-                            $r[] = [3, \substr($s, $i, ($end += 3) - $i)];
-                            $i = $end;
+                        if (false !== ($at = \strpos($s, ']]>', $i + 7))) {
+                            $r[] = [3, \substr($s, $i, ($at += 3) - $i)];
+                            $i = $at;
                             continue;
                         }
                         // Broken
@@ -91,7 +98,7 @@ namespace x\minify\x\xml {
                 $i = $at;
                 continue;
             }
-            if ($at = \strcspn($s, '<', $i)) {
+            if ($at = \strcspn($s, '<&', $i)) {
                 $r[] = \substr($s, $i, $at);
                 $i += $at;
                 continue;
@@ -101,39 +108,39 @@ namespace x\minify\x\xml {
         }
         return $r;
     }
-    function e(string $s, $w = "") {
-        $i = 0;
-        $limit = \strlen($s);
-        $r = "";
-        while ($i < $limit) {
-            $c = $s[$i];
-            // <https://www.w3.org/TR/xml#NT-Reference>
-            if ('&' === $c && ';' === ($s[$i + ($end = \strcspn($s, c1, $i + 1))] ?? 0)) {
-                $e = \substr($s, $i, ++$end);
-                $i += $end;
-                $r .= $e !== ($f = \html_entity_decode($e, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8')) && false === \strpos('&<>' . $w, $f) ? $f : $e;
-                continue;
-            }
-            if ($at = \strcspn($s, '&<', $i)) {
-                $r .= \substr($s, $i, $at);
-                $i += $at;
-                continue;
-            }
-            $r .= $c;
-            ++$i;
+    function e(string $s) {
+        $c = \html_entity_decode($s, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8');
+        if ($c === $s) {
+            return $s;
+        }
+        $u32 = \iconv('UTF-8', 'UTF-32BE', $c);
+        if (4 !== \strlen($u32)) {
+            return $s; // 2+ code point(s)
+        }
+        $k = \unpack('N', $u32)[1];
+        $dec = '&#' . $k . ';';
+        $hex = \sprintf('&#x%X;', $k);
+        $r = \strlen($dec) < \strlen($hex) ? $dec : $hex;
+        if (isset(a1[$k]) && \strlen(a1[$k]) <= \strlen($r)) {
+            return a1[$k];
         }
         return $r;
     }
-    function p2v(array $a, int $k, int &$at = 0) {
-        $r = $a[--$k] ?? 0;
-        while (\is_array($r) && 0 === $r[0]) {
-            $r = $a[--$k] ?? 0;
+    function n2t(array $a, int $k, int &$at = 0) {
+        $r = $a[++$k] ?? 0;
+        while (\is_array($r) && 0 === $r[0] || \is_string($r) && "" === \trim($r)) {
+            $r = $a[++$k] ?? 0;
         }
         $at = $k;
         return $r;
     }
-    function q(string $s) {
-        return $s && '"' === $s[0] ? '"' : "'";
+    function p2v(array $a, int $k, int &$at = 0) {
+        $r = $a[--$k] ?? 0;
+        while (\is_array($r) && 0 === $r[0] || \is_string($r) && "" === \trim($r)) {
+            $r = $a[--$k] ?? 0;
+        }
+        $at = $k;
+        return $r;
     }
     function s(array $a, $bool = 0, $void = 1) {
         if (!$a) {
@@ -155,9 +162,9 @@ namespace x\minify\x\xml {
                         $s .= '<' . $t[0];
                         $w = 0;
                         if (\is_array($void) && ($void[$m] ?? 0) || $void) {
-                            if (\is_array($p = p2v($a, $k)) && 1 === $p[0] && '/' !== $p[1][1]) {
+                            if (\is_array($x = p2v($a, $k)) && 1 === $x[0] && '/' !== $x[1][1]) {
                                 // `<asdf asdf="asdf"></asdf>` → `<asdf asdf="asdf"/>`
-                                if ($m === ($o = t($p[1]))[0] && 0 === $o[2]) {
+                                if ($m === ($o = t($x[1]))[0] && 0 === $o[2]) {
                                     $s = \substr($s, 0, -(\strlen($m) + 3)) . '/>';
                                     continue;
                                 }
@@ -186,7 +193,7 @@ namespace x\minify\x\xml {
                                         continue;
                                     }
                                 }
-                                $s .= e($vv, q($vv));
+                                $s .= $vv;
                             }
                         }
                     }
@@ -208,7 +215,7 @@ namespace x\minify\x\xml {
                                         continue;
                                     }
                                 }
-                                $s .= e($vv, q($vv));
+                                $s .= $vv;
                             }
                         }
                     }
@@ -218,7 +225,25 @@ namespace x\minify\x\xml {
                 $s .= $v[1];
                 continue;
             }
-            $s .= e(w($v, $w));
+            // <https://www.w3.org/TR/xml#NT-Reference>
+            if ($v && '&' === $v[0] && ';' === $v[-1]) {
+                // TODO
+            }
+            if ("" !== ($v = w($v, $w))) {
+                if (' ' === $v) {
+                    if (\is_string($x = p2v($a, $k)) && '&' === ($x[0] ?? 0)) {
+                        $s .= $v;
+                    }
+                    continue;
+                }
+                if ("" !== $v && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || '/' === $x[1][1])))) {
+                    $v = \substr($v, 0, -1);
+                }
+                if ("" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || '/' !== $x[1][1])))) {
+                    $v = \substr($v, 1);
+                }
+            }
+            $s .= $v;
         }
         return $s;
     }
@@ -246,7 +271,7 @@ namespace x\minify\x\xml {
                     if (false !== \strpos(c2, $c = $s[$i])) {
                         $value = \substr($s, $i, $at = \strcspn($s, $c, $i + 1) + 2);
                     } else {
-                        // Broken (value with no surrounding `"` or `'`)
+                        // Broken (value with no `"` or `'` wrap)
                         $value = \substr($s, $i, $at = \strcspn($s, c3, $i + 1) + 1);
                     }
                     $i += $at;
@@ -278,23 +303,15 @@ namespace x\minify\x\xml {
         return $s;
     }
     function w(string $s, $w = 0) {
+        // <https://www.w3.org/TR/xml#sec-white-space>
         if ($w && ('white-space' === $w[0] && 'pre' === $w[1] || 'xml:space' === $w[0] && 'preserve' === $w[1])) {
             return $s;
         }
-        $b = $w && 'white-space' === $w[0] && 'pre-line' === $w[1];
-        $i = 0;
-        $limit = \strlen($s);
-        $r = [];
-        $x = $b ? " \t" : c1;
-        while ($i < $limit) {
-            $i += \strspn($s, $x, $i);
-            if ($i >= $limit) {
-                break;
-            }
-            $r[] = \substr($s, $i, $n = \strcspn($s, $x, $i));
-            $i += $n;
+        // <https://www.w3.org/TR/SVG2text.html#WhiteSpace>
+        if ($w && 'white-space' === $w[0] && 'pre-line' === $w[1]) {
+            $s = \preg_replace('/^[ \t]+/m', "", $s);
+            return \preg_replace('/[ \t]+/', ' ', $s);
         }
-        $r = \strtr(\implode(' ', $r), ["\r\n" => "\n", "\r" => "\n"]);
-        return $b ? \strtr($r, ["\n " => "\n"]) : $r;
+        return \preg_replace('/\s+/', ' ', $s);
     }
 }
