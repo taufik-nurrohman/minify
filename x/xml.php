@@ -22,14 +22,8 @@ namespace x\minify\x\xml {
         while ($i < $limit) {
             $c = $s[$i];
             // <https://www.w3.org/TR/xml#NT-Reference>
-            if ('&' === $c) {
-                if (false !== ($at = \strpos($s, ';', $i))) {
-                    $r[] = \substr($s, $i, ++$at - $i);
-                    $i = $at;
-                    continue;
-                }
-                // Broken
-                $r[] = \substr($s, $i, $at = \strcspn($s, c1, $i));
+            if ('&' === $c && ($at = \strcspn($s, c1 . ';&', $i + 1) + 1)) {
+                $r[] = \substr($s, $i, $at += ';' === $s[$at + $i] ? 1 : 0);
                 $i += $at;
                 continue;
             }
@@ -113,11 +107,16 @@ namespace x\minify\x\xml {
         if ($c === $s) {
             return $s;
         }
-        $u32 = \iconv('UTF-8', 'UTF-32BE', $c);
-        if (4 !== \strlen($u32)) {
+        $b = \array_values(\unpack('C*', $c));
+        $n = \count($b);
+        $len = $b[0] < 0x80 ? 1 : ($b[0] < 0xE0 ? 2 : ($b[0] < 0xF0 ? 3 : 4));
+        if ($n !== $len) {
             return $s; // 2+ code point(s)
         }
-        $k = \unpack('N', $u32)[1];
+        $k = $n === 1 ? $b[0] : $b[0] & (0x7F >> $n);
+        for ($i = 1; $i < $n; ++$i) {
+            $k = ($k << 6) | ($b[$i] & 0x3F);
+        }
         $dec = '&#' . $k . ';';
         $hex = \sprintf('&#x%X;', $k);
         $r = \strlen($dec) < \strlen($hex) ? $dec : $hex;
@@ -227,7 +226,8 @@ namespace x\minify\x\xml {
             }
             // <https://www.w3.org/TR/xml#NT-Reference>
             if ($v && '&' === $v[0] && ';' === $v[-1]) {
-                // TODO
+                $s .= e($v);
+                continue;
             }
             if ("" !== ($v = w($v, $w))) {
                 if (' ' === $v) {
