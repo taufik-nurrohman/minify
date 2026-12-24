@@ -18,8 +18,9 @@ namespace x\minify\x\css {
     const c1 = " \f\n\r\t\v";
     const c2 = "'" . '"';
     const c3 = "\\";
-    const c4 = c1 . c2 . '(),/:;[]{}';
-    const c5 = '+<>|~';
+    const c4 = ',;{}';
+    const c5 = c1 . c2 . c4 . '()/:[]';
+    const c6 = '+<>|~';
     const c8 = '0123456789';
     function a(string $s) {
         $i = $query = 0;
@@ -61,7 +62,7 @@ namespace x\minify\x\css {
                 $query = 0;
             }
             // Always a token of its own
-            if (false !== \strpos(c5 . ',;{}', $c)) {
+            if (false !== \strpos(c4 . c6, $c)) {
                 $r[] = $c;
                 ++$i;
                 continue;
@@ -71,7 +72,7 @@ namespace x\minify\x\css {
                 ++$i;
                 continue;
             }
-            // Consume any token or combination of token(s) until it reaches a character listed in `c4`. This tokenizer
+            // Consume any token or combination of token(s) until it reaches a character listed in `c5`. This tokenizer
             // does not care about proper CSS syntax rule(s). For example, having an input already condensed like
             // `x+x(x):x{x:x;}` would result in `["x+x(", "x", "):x", "{", "x", ":", "x", ";", "}"]` instead of `["x",
             // "+", "x", "(", "x", ")", ":x", "{", "x", ":", "x", ";", "}"]` as you might expect. This is done for
@@ -99,10 +100,10 @@ namespace x\minify\x\css {
                     ++$i;
                     continue;
                 }
-                if (false !== \strpos(c4, $c)) {
+                if (false !== \strpos(c5, $c)) {
                     break;
                 }
-                $i += \strcspn($s, c4, $i);
+                $i += \strcspn($s, c5, $i);
             }
             $i += \strspn($s, '([', $i);
             $r[] = \substr($s, $start, $i - $start);
@@ -365,7 +366,7 @@ namespace x\minify\x\css {
                         // <https://mothereff.in/unquoted-attributes>
                         if ("" === $w || '-' === $w || 0 === \strpos($w, '--') || '-' === $w[0] && \strspn($w, c8, 1) || \strspn($w, c8)) {
                             $q = 1;
-                        } else if (\strcspn($w, c3 . c4) !== \strlen($w)) {
+                        } else if (\strcspn($w, c3 . c5) !== \strlen($w)) {
                             $q = 1;
                         } else if (\preg_match('~^[-_\x{00a0}-\x{10ffff}]+$~u', $w)) {
                             $q = 0;
@@ -446,7 +447,7 @@ namespace x\minify\x\css {
                 $s .= $v;
                 continue;
             }
-            if (false !== \strpos(c5 . ',/:;{}', $v)) {
+            if (false !== \strpos(c4 . c6 . '/:', $v)) {
                 if (';' === $v) {
                     $calc = 0;
                 } else if ('{' === $v) {
@@ -484,7 +485,7 @@ namespace x\minify\x\css {
                     // `@asdf (asdf: asdf) asdf (` → `@asdf (asdf:asdf)asdf (`
                     // `asdf: asdf(asdf) asdf` → `asdf:asdf(asdf)asdf`
                     !$calc && ($query || $value) && ')' === $z ||
-                    false !== \strpos(c2 . c5 . '([,/:;{}', $z)
+                    false !== \strpos(c2 . c4 . c6 . '([/:', $z)
                 ) && ' ' !== $z) {
                     $s .= ' ';
                 }
