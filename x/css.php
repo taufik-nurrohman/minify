@@ -188,11 +188,11 @@ namespace x\minify\x\css {
             return;
         }
         $factor = 1;
+        $r = '#';
         if ('none' === ($h = \array_shift($a))) {
             $h = '0';
         }
-        $rad = 180 / \M_PI;
-        foreach (['deg' => 1, 'grad' => 0.9, 'rad' => $rad, 'turn' => 360] as $k => $v) {
+        foreach (['deg' => 1, 'grad' => 0.9, 'rad' => 180 / \M_PI, 'turn' => 360] as $k => $v) {
             if ($k === \substr($h, $eat = -\strlen($k))) {
                 $factor = $v;
                 $h = \substr($h, 0, $eat);
@@ -206,7 +206,7 @@ namespace x\minify\x\css {
         if ($h < 0) {
             $h += 360;
         }
-        $sla = [0 => 0, 1 => 0, 2 => 1];
+        $sla = [0, 0, 1];
         foreach ($a as $k => $v) {
             if ($p = '%' === $v[-1]) {
                 $v = \substr($v, 0, -1);
@@ -220,10 +220,62 @@ namespace x\minify\x\css {
             $sla[$k] = \max(0, \min($v / $max, 1));
         }
         [$s, $l, $a] = $sla;
-        $r = '#';
         foreach ([0, 8, 4] as $i) {
             $k = \fmod($i + ($h / 30), 12);
             $c = $l - ($s * \min($l, 1 - $l)) * \max(-1, \min($k - 3, 9 - $k, 1));
+            $r .= \sprintf('%02x', (int) \round($c * 255));
+        }
+        if (4 === $n) {
+            $r .= \sprintf('%02x', (int) \round($a * 255));
+        }
+        return $r;
+    }
+    function hwb2hex(array $a) {
+        $n = \count($a);
+        if (3 !== $n && 4 !== $n) {
+            return;
+        }
+        $factor = 1;
+        $r = '#';
+        if ('none' === ($h = \array_shift($a))) {
+            $h = '0';
+        }
+        foreach (['deg' => 1, 'grad' => 0.9, 'rad' => 180 / \M_PI, 'turn' => 360] as $k => $v) {
+            if ($k === \substr($h, $eat = -\strlen($k))) {
+                $factor = $v;
+                $h = \substr($h, 0, $eat);
+                break;
+            }
+        }
+        if (!\is_numeric($h)) {
+            return;
+        }
+        $h = \fmod($h * $factor, 360);
+        if ($h < 0) {
+            $h += 360;
+        }
+        $wba = [0, 0, 1];
+        foreach ($a as $k => $v) {
+            if ($p = '%' === \substr($v, -1)) {
+                $v = \substr($v, 0, -1);
+            } else if ('none' === $v) {
+                $v = '0';
+            }
+            if (!\is_numeric($v)) {
+                return;
+            }
+            $max = $p || 2 !== $k ? 100 : 1;
+            $wba[$k] = \max(0, \min($v / $max, 1));
+        }
+        [$w, $b, $a] = $wba;
+        foreach ([0, 8, 4] as $i) {
+            if ($w + $b >= 1) {
+                $c = $w / ($w + $b);
+            } else {
+                $k = \fmod($i + ($h / 30), 12);
+                $c = 0.5 - 0.5 * \max(-1, \min($k - 3, 9 - $k, 1));
+                $c = $c * (1 - $w - $b) + $w;
+            }
             $r .= \sprintf('%02x', (int) \round($c * 255));
         }
         if (4 === $n) {
@@ -287,7 +339,7 @@ namespace x\minify\x\css {
             return null;
         }
         $query = $value = 0;
-        $calc = $hsl = $rgb = 0;
+        $calc = $hsl = $hwb = $rgb = 0;
         $s = "";
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
@@ -350,13 +402,18 @@ namespace x\minify\x\css {
                 $hsl = $rgb = 0;
             } else if (')' === $v) {
                 $s = \rtrim($s, ',');
-                if ($hsl && ($h = hsl2hex(\explode(',', \strtr(\substr($s, $hsl), [' ' => ',', '/' => ',']))))) {
-                    $s = \substr($s, 0, $hsl - 4) . hex($h);
+                if ($hsl && ($hex = hsl2hex(\explode(' ', \strtr(\substr($s, $hsl), [',' => ' ', '/' => ' ']))))) {
+                    $s = \substr($s, 0, $hsl - 4) . hex($hex);
                     $hsl = 0;
                     continue;
                 }
-                if ($rgb && ($h = rgb2hex(\explode(',', \strtr(\substr($s, $rgb), [' ' => ',', '/' => ',']))))) {
-                    $s = \substr($s, 0, $rgb - 4) . hex($h);
+                if ($hwb && ($hex = hwb2hex(\explode(' ', \strtr(\substr($s, $hwb), ['/' => ' ']))))) {
+                    $s = \substr($s, 0, $hwb - 4) . hex($hex);
+                    $hwb = 0;
+                    continue;
+                }
+                if ($rgb && ($hex = rgb2hex(\explode(' ', \strtr(\substr($s, $rgb), [',' => ' ', '/' => ' ']))))) {
+                    $s = \substr($s, 0, $rgb - 4) . hex($hex);
                     $rgb = 0;
                     continue;
                 }
@@ -436,6 +493,8 @@ namespace x\minify\x\css {
             if ($value) {
                 if ('hsl(' === $v) {
                     $hsl = \strlen($s);
+                } else if ('hwb(' === $v) {
+                    $hwb = \strlen($s);
                 } else if ('rgb(' === $v) {
                     $rgb = \strlen($s);
                 }
