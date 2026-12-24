@@ -90,9 +90,9 @@ Notes
 
 This converter focuses only on white-space removal. Other optimizations are considered as a bonus. It can’t read your
 code and only does generic tokenization, like grouping comments and strings into a single token. It won’t fix your code,
-like adding an optional semi-colon at the end of a line because it was followed by a line-break, so the semi-colon was
-optional in that situation. But then your JavaScript code will probably break after the minification, because the
-required line-break is now gone:
+like adding an optional semi-colon at the end of a line because it was followed by a line-break (the semi-colon was
+optional in that situation). Your JavaScript code will probably break after the minification, because the required
+line-break is now gone:
 
 ~~~ js
 // Before
@@ -115,16 +115,18 @@ space after it, even when it is possible to do so:
 
 ~~~ css
 /* Before */
-@media (min-width: 1280px)and(max-width: 1919px) {
+@media (min-width: 1280px) and(max-width: 1919px) {
   color: #f00;
 }
 
 /* After */
-@media (min-width:1280px)and(max-width:1919px){color:#f00}
+@media (min-width:1280px)and(max-width:1919px){color:red}
 ~~~
 
-The idea is that **you are responsible for the code you are going to compress**. If the original code works well, then
-it is likely that it will work well too after it has been compressed.
+The idea is that **you are responsible for the code that you are going to compress**. If the original code works well,
+it will likely work just as well after the compression. If it doesn’t, please [submit an issue!][issues/new]
+
+ [issues/new]: https://github.com/taufik-nurrohman/minify/issues/new
 
 Tests
 -----
