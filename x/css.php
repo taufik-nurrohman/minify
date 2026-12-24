@@ -32,11 +32,6 @@ namespace x\minify\x\css {
                 continue;
             }
             $c = $s[$i];
-            if ('@' === $c) {
-                $query = 1;
-            } else if ('{' === $c) {
-                $query = 0;
-            }
             // <https://www.w3.org/TR/css-syntax-3#consume-comment>
             if ('/' === $c && '*' === ($s[$i + 1] ?? 0)) {
                 if (false !== ($at = \strpos($s, '*/', $i + 2))) {
@@ -60,6 +55,11 @@ namespace x\minify\x\css {
                 $r[] = [2, \substr($s, $start, ++$i - $start)];
                 continue;
             }
+            if ('@' === $c) {
+                $query = 1;
+            } else if ('{' === $c) {
+                $query = 0;
+            }
             // Always a token of its own
             if (false !== \strpos(c5 . ',;{}', $c)) {
                 $r[] = $c;
@@ -73,8 +73,8 @@ namespace x\minify\x\css {
             }
             // Consume any token or combination of token(s) until it reaches a character listed in `c4`. This tokenizer
             // does not care about proper CSS syntax rule(s). For example, having an input already condensed like
-            // `asdf+asdf(asdf):asdf{asdf:asdf;}` would result in `["asdf+asdf(", "asdf", "):asdf", "{", …]` instead of
-            // `["asdf", "+", "asdf", "(", "asdf", ")", ":asdf", "{", …]` as you might expect. This is done for
+            // `x+x(x):x{x:x;}` would result in `["x+x(", "x", "):x", "{", "x", ":", "x", ";", "}"]` instead of `["x",
+            // "+", "x", "(", "x", ")", ":x", "{", "x", ":", "x", ";", "}"]` as you might expect. This is done for
             // efficiency and to easily determine if a selector prefix, such as `:` or `[`, was preceded by white-space
             // in the original input. If so, it will be tokenized as a separate item. Else, it will be concatenated with
             // the previously tokenized item. This ensures that, during de-tokenization, a space will only be added
@@ -104,9 +104,7 @@ namespace x\minify\x\css {
                 }
                 $i += \strcspn($s, c4, $i);
             }
-            if (false !== \strpos('([', $s[$i] ?? c0)) {
-                ++$i;
-            }
+            $i += \strspn($s, '([', $i);
             $r[] = \substr($s, $start, $i - $start);
         }
         return $r;
@@ -161,7 +159,7 @@ namespace x\minify\x\css {
         $peek = [$limit, ""];
         return true;
     }
-    function h(string $s) {
+    function hex(string $s) {
         $n = \strlen($s = \substr($s, 1));
         if (!\in_array($n, [3, 4, 6, 8], true)) {
             return '#' . $s;
@@ -183,6 +181,55 @@ namespace x\minify\x\css {
             $r .= $s[$i];
         }
         return '#' . $r;
+    }
+    function hsl2hex(array $a) {
+        $n = \count($a);
+        if (3 !== $n && 4 !== $n) {
+            return;
+        }
+        $factor = 1;
+        if ('none' === ($h = \array_shift($a))) {
+            $h = '0';
+        }
+        $rad = 180 / \M_PI;
+        foreach (['deg' => 1, 'grad' => 0.9, 'rad' => $rad, 'turn' => 360] as $k => $v) {
+            if ($k === \substr($h, $eat = -\strlen($k))) {
+                $factor = $v;
+                $h = \substr($h, 0, $eat);
+                break;
+            }
+        }
+        if (!\is_numeric($h)) {
+            return;
+        }
+        $h = \fmod($h * $factor, 360);
+        if ($h < 0) {
+            $h += 360;
+        }
+        $sla = [0 => 0, 1 => 0, 2 => 1];
+        foreach ($a as $k => $v) {
+            if ($p = '%' === $v[-1]) {
+                $v = \substr($v, 0, -1);
+            } else if ('none' === $v) {
+                $v = '0';
+            }
+            if (!\is_numeric($v)) {
+                return;
+            }
+            $max = $p || 2 !== $k ? 100 : 1;
+            $sla[$k] = \max(0, \min($v / $max, 1));
+        }
+        [$s, $l, $a] = $sla;
+        $r = '#';
+        foreach ([0, 8, 4] as $i) {
+            $k = \fmod($i + ($h / 30), 12);
+            $c = $l - ($s * \min($l, 1 - $l)) * \max(-1, \min($k - 3, 9 - $k, 1));
+            $r .= \sprintf('%02x', (int) \round($c * 255));
+        }
+        if (4 === $n) {
+            $r .= \sprintf('%02x', (int) \round($a * 255));
+        }
+        return $r;
     }
     function n(string $s, $calc) {
         $r = [""];
@@ -215,11 +262,32 @@ namespace x\minify\x\css {
         $at = $k;
         return $r;
     }
+    function rgb2hex(array $a) {
+        $n = \count($a);
+        if (3 !== $n && 4 !== $n) {
+            return;
+        }
+        $r = '#';
+        foreach ($a as $k => $v) {
+            if ($p = '%' === $v[-1]) {
+                $v = \substr($v, 0, -1);
+            } else if ('none' === $v) {
+                $v = '0';
+            }
+            if (!\is_numeric($v)) {
+                return;
+            }
+            $max = $p ? 100 : (3 === $k ? 1 : 255);
+            $r .= \sprintf('%02x', (int) \round(\max(0, \min($v / $max, 1)) * 255));
+        }
+        return $r;
+    }
     function s(array $a) {
         if (!$a) {
             return null;
         }
-        $calc = $query = $value = 0;
+        $query = $value = 0;
+        $calc = $hsl = $rgb = 0;
         $s = "";
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
@@ -278,8 +346,20 @@ namespace x\minify\x\css {
             } else if ('@' === $v[0]) {
                 $query = $v;
             }
-            if (')' === $v) {
+            if ('(' === $v || '(' === $v[-1]) {
+                $hsl = $rgb = 0;
+            } else if (')' === $v) {
                 $s = \rtrim($s, ',');
+                if ($hsl && ($h = hsl2hex(\explode(',', \strtr(\substr($s, $hsl), [' ' => ',', '/' => ',']))))) {
+                    $s = \substr($s, 0, $hsl - 4) . hex($h);
+                    $hsl = 0;
+                    continue;
+                }
+                if ($rgb && ($h = rgb2hex(\explode(',', \strtr(\substr($s, $rgb), [' ' => ',', '/' => ',']))))) {
+                    $s = \substr($s, 0, $rgb - 4) . hex($h);
+                    $rgb = 0;
+                    continue;
+                }
             } else if ('}' === $v) {
                 $s = \rtrim($s, ';');
             }
@@ -323,14 +403,12 @@ namespace x\minify\x\css {
             if ($value) {
                 if (isset(a4[$c = \strtolower($v)])) {
                     $v = a4[$c];
-                } else if ('hsla(' === $c || 'rgba(' === $c) {
+                } else if (\in_array($c, ['hsl(', 'hsla(', 'rgb(', 'rgba('], true)) {
                     $v = \strtr($c, ['a' => ""]);
-                } else if ('transparent' === $c) {
-                    $v = '#0000';
                 } else if ('xyz-d65' === $c && 'color(' === p2v($a, $k)) {
                     $v = 'xyz';
                 } else if ('#' === $c[0]) {
-                    if (isset(a3[$v = h($c)])) {
+                    if (isset(a3[$v = hex($c)])) {
                         $v = a3[$v];
                     }
                 // Assume a chunk that starts with a number-like as a unit value
@@ -340,7 +418,7 @@ namespace x\minify\x\css {
             }
             if ("" !== $s) {
                 $z = $s[-1];
-                if (
+                if (!(
                     // `! important`
                     // `= asdf`
                     false !== \strpos('!=', $z) ||
@@ -350,15 +428,18 @@ namespace x\minify\x\css {
                     // `asdf: asdf(asdf) asdf` → `asdf:asdf(asdf)asdf`
                     !$calc && ($query || $value) && ')' === $z ||
                     false !== \strpos(c2 . c5 . '([,/:;{}', $z)
-                ) {
-                    $s .= $v;
-                    continue;
-                }
-                if (' ' !== $z) {
+                ) && ' ' !== $z) {
                     $s .= ' ';
                 }
             }
             $s .= $v;
+            if ($value) {
+                if ('hsl(' === $v) {
+                    $hsl = \strlen($s);
+                } else if ('rgb(' === $v) {
+                    $rgb = \strlen($s);
+                }
+            }
         }
         return $s;
     }
