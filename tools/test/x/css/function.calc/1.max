@@ -3,6 +3,10 @@ asdf {
   asdf : calc( ( asdf ) + asdf ) ;
   asdf : calc( ( asdf ) - asdf ) ;
   asdf : calc( ( asdf ) / asdf ) ;
+  asdf : calc( asdf * ( asdf ) ) ;
+  asdf : calc( asdf + ( asdf ) ) ;
+  asdf : calc( asdf - ( asdf ) ) ;
+  asdf : calc( asdf / ( asdf ) ) ;
   asdf : calc( asdf% * asdf ) ;
   asdf : calc( asdf% + asdf ) ;
   asdf : calc( asdf% - asdf ) ;
