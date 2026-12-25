@@ -286,6 +286,25 @@ namespace x\minify\x\css {
         }
         return $r;
     }
+    function m(string $s, int $max) {
+        $v = \explode(' ', $s);
+        if (\count($v) > $max) {
+            return $s;
+        }
+        // right = left
+        if (4 === \count($v) && $v[1] === $v[3]) {
+            \array_pop($v);
+        }
+        // top = bottom
+        if (3 === \count($v) && $v[0] === $v[2]) {
+            \array_pop($v);
+        }
+        // top = right
+        if (2 === \count($v) && $v[0] === $v[1]) {
+            \array_pop($v);
+        }
+        return \implode(' ', $v);
+    }
     function n(string $s, $calc) {
         $r = [""];
         if ('-' === $s[0]) {
@@ -532,35 +551,16 @@ namespace x\minify\x\css {
             return $s . $z;
         }
         if (false === \strpos($s, '/')) {
-            return t4($s, a7[$p]) . $z;
+            return m($s, a7[$p]) . $z;
         }
         $a = \explode('/', $s);
         // Only `border-radius` allows a single `/`, with something on both side(s)
         if ('border-radius' !== $p || 2 !== \count($a) || "" === $a[0] || "" === $a[1]) {
             return $s . $z;
         }
-        $x = t4($a[0], 4);
-        $y = t4($a[1], 4);
+        $x = m($a[0], 4);
+        $y = m($a[1], 4);
         return ($x === $y ? $x : $x . '/' . $y) . $z;
-    }
-    function t4(string $s, int $max) {
-        $v = \explode(' ', $s);
-        if (\count($v) > $max) {
-            return $s;
-        }
-        // right = left
-        if (4 === \count($v) && $v[1] === $v[3]) {
-            \array_pop($v);
-        }
-        // top = bottom
-        if (3 === \count($v) && $v[0] === $v[2]) {
-            \array_pop($v);
-        }
-        // top = right
-        if (2 === \count($v) && $v[0] === $v[1]) {
-            \array_pop($v);
-        }
-        return \implode(' ', $v);
     }
     function v(string $s) {
         if (\strlen($s) > 1 && ("'" === $s[0] && "'" === $s[-1] || '"' === $s[0] && '"' === $s[-1])) {
