@@ -357,9 +357,8 @@ namespace x\minify\x\xml {
             $i += \strspn($s, c1, $i);
             if ('=' === ($s[$i] ?? 0)) {
                 ++$i; // Move past `=`
-                $i += \strspn($s, c1, $i);
-                $c = $s[$i] ?? 0;
-                if ('"' === $c || "'" === $c) {
+                $c = $s[$i += \strspn($s, c1, $i)];
+                if (false !== \strpos(c2, $c)) {
                     $at = \strcspn($s, $c, $i + 1) + 2;
                 } else {
                     // Ends at white-space or `>`, so `/` belongs to the value
@@ -388,11 +387,11 @@ namespace x\minify\x\xml {
         if ($w && ('white-space' === $w[0] && 'pre' === $w[1] || 'xml:space' === $w[0] && 'preserve' === $w[1])) {
             return $s;
         }
+        $r = '\s+';
         // <https://www.w3.org/TR/SVG2text.html#WhiteSpace>
         if ($w && 'white-space' === $w[0] && 'pre-line' === $w[1]) {
-            $s = \preg_replace('/^[ \t]+/m', "", $s);
-            return \preg_replace('/[ \t]+/', ' ', $s);
+            $s = \preg_replace('/^' . ($r = '[ \t]+') . '/m', "", $s);
         }
-        return \preg_replace('/\s+/', ' ', $s);
+        return \preg_replace('/' . $r . '/', ' ', $s);
     }
 }
