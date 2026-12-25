@@ -284,7 +284,7 @@ namespace x\minify\x\js {
                     $s .= $n;
                     continue;
                 }
-                $s .= "''" === $v[1] ? '""' : $v[1];
+                $s .= $v[1];
                 continue;
             }
             // `,)` → `)`

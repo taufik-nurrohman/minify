@@ -165,7 +165,7 @@ namespace x\minify\x\php {
                         $s = \substr($s, 0, -5) . $n;
                         continue;
                     }
-                    $s .= "''" === $v[1] ? '""' : $v[1];
+                    $s .= $v[1];
                     continue;
                 }
                 // if (3 === $v[0]) {}
