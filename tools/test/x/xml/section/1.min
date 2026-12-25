@@ -1,0 +1,1 @@
+<!DOCTYPE greeting SYSTEM "hello.dtd"><!DOCTYPE greeting[<!ELEMENT greeting (#PCDATA)>]><!ENTITY % draft 'INCLUDE'><!ENTITY % final 'IGNORE'><![%draft;[<!ELEMENT book (comments*,title,body,supplements?)>]]><![%final;[<!ELEMENT book (title,body,supplements?)>]]>

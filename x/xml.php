@@ -22,8 +22,12 @@ namespace x\minify\x\xml {
         while ($i < $limit) {
             $c = $s[$i];
             // <https://www.w3.org/TR/xml#NT-Reference>
-            if ('&' === $c && ($at = \strcspn($s, c1 . ';&', $i + 1) + 1)) {
-                $r[] = \substr($s, $i, $at += ';' === $s[$at + $i] ? 1 : 0);
+            if ('&' === $c) {
+                $at = \strcspn($s, c1 . ';&', $i + 1) + 1;
+                if (';' === $s[$at + $i]) {
+                    ++$at;
+                }
+                $r[] = \substr($s, $i, $at);
                 $i += $at;
                 continue;
             }
@@ -51,8 +55,27 @@ namespace x\minify\x\xml {
                         $r[] = [0, \substr($s, $i)];
                         break;
                     }
-                    $r[] = $c;
-                    ++$i;
+                    // <https://www.w3.org/TR/xml#NT-conditionalSect>
+                    $at = $i + 2;
+                    $deep = 0;
+                    while (($at += \strcspn($s, c2 . '<>[]', $at)) < $limit) {
+                        if (false !== \strpos(c2, $c = $s[$at])) {
+                            $at = false === ($n = \strpos($s, $c, $at + 1)) ? $limit : $n + 1;
+                        } else if ('<' === $c && 0 === \substr_compare($s, '<!--', $at, 4)) {
+                            $at = false === ($n = \strpos($s, '-->', $at + 4)) ? $limit : $n + 3;
+                        } else {
+                            ++$at;
+                            if ('[' === $c) {
+                                ++$deep;
+                            } else if (']' === $c) {
+                                --$deep;
+                            } else if ('>' === $c && $deep <= 0) {
+                                break;
+                            }
+                        }
+                    }
+                    $r[] = [4, \substr($s, $i, $at - $i)];
+                    $i = $at;
                     continue;
                 }
                 // <https://www.w3.org/TR/xml#NT-PI>
@@ -82,7 +105,7 @@ namespace x\minify\x\xml {
                         $at += \strcspn($s, $c, ++$at) + 1;
                         continue;
                     }
-                    if ('>' === ($s[$at] ?? 0)) {
+                    if ('>' === $c) {
                         ++$at;
                         break;
                     }
@@ -102,6 +125,56 @@ namespace x\minify\x\xml {
         }
         return $r;
     }
+    function d(string $s, array $lot) {
+        $limit = \strlen($s);
+        $r = \substr($s, 0, $i = 0 === \strpos($s, '<![') ? 3 : 0);
+        $w = 0;
+        while ($i < $limit) {
+            if ($at = \strspn($s, c1, $i)) {
+                $i += $at;
+                $w = 1;
+                continue;
+            }
+            $c = $s[$i];
+            if ($w && false === \strpos('(,[|', $r[-1]) && false === \strpos('),>[|', $c)) {
+                $r .= ' ';
+            }
+            $w = 0;
+            if (false !== \strpos(c2, $c)) {
+                $at = false === ($n = \strpos($s, $c, $i + 1)) ? $limit : $n + 1;
+                $r .= \substr($s, $i, $at - $i);
+                $i = $at;
+                continue;
+            }
+            if ('[' === $c) {
+                $at = $i + 1;
+                $deep = 1;
+                while ($deep && ($at += \strcspn($s, c2 . '<[]', $at)) < $limit) {
+                    if (false !== \strpos(c2, $cc = $s[$at])) {
+                        $at = false === ($n = \strpos($s, $q, $at + 1)) ? $limit : $n + 1;
+                    } else if ('<' === $cc && 0 === \substr_compare($s, '<!--', $at, 4)) {
+                        $at = false === ($n = \strpos($s, '-->', $at + 4)) ? $limit : $n + 3;
+                    } else {
+                        ++$at;
+                        if ('[' === $cc) {
+                            ++$deep;
+                        } else if (']' === $cc) {
+                            --$deep;
+                        }
+                    }
+                }
+                if ($deep) {
+                    return $r . \substr($s, $i); // Broken
+                }
+                $r .= '[' . s(a(\substr($s, $i + 1, $at - $i - 2)), ...$lot) . ']';
+                $i = $at;
+                continue;
+            }
+            $r .= $c;
+            ++$i;
+        }
+        return $r;
+    }
     function e(string $s) {
         $c = \html_entity_decode($s, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8');
         if ($c === $s) {
@@ -109,16 +182,16 @@ namespace x\minify\x\xml {
         }
         $b = \array_values(\unpack('C*', $c));
         $n = \count($b);
-        $len = $b[0] < 0x80 ? 1 : ($b[0] < 0xE0 ? 2 : ($b[0] < 0xF0 ? 3 : 4));
-        if ($n !== $len) {
+        $max = $b[0] < 0x80 ? 1 : ($b[0] < 0xe0 ? 2 : ($b[0] < 0xf0 ? 3 : 4));
+        if ($n !== $max) {
             return $s; // 2+ code point(s)
         }
-        $k = $n === 1 ? $b[0] : $b[0] & (0x7F >> $n);
+        $k = $n === 1 ? $b[0] : $b[0] & (0x7f >> $n);
         for ($i = 1; $i < $n; ++$i) {
-            $k = ($k << 6) | ($b[$i] & 0x3F);
+            $k = ($k << 6) | ($b[$i] & 0x3f);
         }
         $dec = '&#' . $k . ';';
-        $hex = \sprintf('&#x%X;', $k);
+        $hex = '&#x' . \dechex($k) . ';';
         $r = \strlen($dec) < \strlen($hex) ? $dec : $hex;
         if (isset(a1[$k]) && \strlen(a1[$k]) <= \strlen($r)) {
             return a1[$k];
@@ -141,7 +214,7 @@ namespace x\minify\x\xml {
         $at = $k;
         return $r;
     }
-    function s(array $a, $bool = 0, $void = 1) {
+    function s(array $a, $quote = 0, $bool = 0, $void = 1) {
         if (!$a) {
             return null;
         }
@@ -196,7 +269,7 @@ namespace x\minify\x\xml {
                             }
                         }
                     }
-                    $s .= ($t[2] ? '/' : "") . '>';
+                    $s .= ($t[2] ? ($quote && false === \strpos(c2, $s[-1]) ? ' ' : "") . '/' : "") . '>';
                     continue;
                 }
                 // <https://www.w3.org/TR/xml#NT-PI>
@@ -219,6 +292,10 @@ namespace x\minify\x\xml {
                         }
                     }
                     $s .= '?>';
+                    continue;
+                }
+                if (4 === $v[0]) {
+                    $s .= d($v[1], [$quote, $bool, $void]);
                     continue;
                 }
                 $s .= $v[1];
@@ -259,40 +336,44 @@ namespace x\minify\x\xml {
             $i += $at;
         }
         while ($i < $limit) {
-            if ('>' === ($c = $s[$i += \strspn($s, c1, $i)])) {
+            $i += \strspn($s, c1, $i);
+            if ($i >= $limit || '>' === ($c = $s[$i])) {
                 break;
             }
-            if ($at = \strcspn($s, c3, $i)) {
-                $key = \substr($s, $i, $at);
-                $i += $at;
-                if ('=' === $s[$i += \strspn($s, c1, $i)]) {
-                    ++$i; // Move past `=`
-                    $i += \strspn($s, c1, $i);
-                    if (false !== \strpos(c2, $c = $s[$i])) {
-                        $value = \substr($s, $i, $at = \strcspn($s, $c, $i + 1) + 2);
-                    } else {
-                        // Broken (value with no `"` or `'` wrap)
-                        $value = \substr($s, $i, $at = \strcspn($s, c3, $i + 1) + 1);
-                    }
-                    $i += $at;
-                    $r[1][] = [$key, $value];
-                    continue;
-                }
-                // Broken (no value)
-                if ($at = \strcspn($s, c4, $i)) {
-                    $r[1][] = [\substr($s, $i, $at), null];
-                    continue;
-                }
-                if ('?' === $r[0][0] && '?' === $key && '>' === $s[$i]) {
-                    break;
-                }
-                if ('/' === $key && '>' === $s[$i += \strspn($s, c1, $i)]) {
+            // A `/` not in a value
+            if ('/' === $c) {
+                if ('>' === ($s[++$i] ?? 0)) {
                     $r[2] = 1;
                     break;
                 }
                 continue;
             }
-            ++$i;
+            if (!$at = \strcspn($s, c3 . '/', $i)) {
+                ++$i;
+                continue;
+            }
+            $key = \substr($s, $i, $at);
+            $i += $at;
+            $i += \strspn($s, c1, $i);
+            if ('=' === ($s[$i] ?? 0)) {
+                ++$i; // Move past `=`
+                $i += \strspn($s, c1, $i);
+                $c = $s[$i] ?? 0;
+                if ('"' === $c || "'" === $c) {
+                    $at = \strcspn($s, $c, $i + 1) + 2;
+                } else {
+                    // Ends at white-space or `>`, so `/` belongs to the value
+                    $at = \strcspn($s, c1 . '>', $i);
+                }
+                $r[1][] = [$key, \substr($s, $i, $at)];
+                $i += $at;
+                continue;
+            }
+            // End of processing instruction
+            if ('?' === $key && '?' === $r[0][0] && '>' === ($s[$i] ?? 0)) {
+                break;
+            }
+            $r[1][] = [$key, null]; // Attribute with no value
         }
         return $r;
     }

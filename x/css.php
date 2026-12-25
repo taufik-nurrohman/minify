@@ -226,10 +226,10 @@ namespace x\minify\x\css {
         foreach ([0, 8, 4] as $i) {
             $k = \fmod($i + ($h / 30), 12);
             $c = $l - ($s * \min($l, 1 - $l)) * \max(-1, \min($k - 3, 9 - $k, 1));
-            $r .= \sprintf('%02x', (int) \round($c * 255));
+            $r .= \str_pad(\dechex((int) \round($c * 255)), 2, '0', \STR_PAD_LEFT);
         }
         if (4 === $n) {
-            $r .= \sprintf('%02x', (int) \round($a * 255));
+            $r .= \str_pad(\dechex((int) \round($a * 255)), 2, '0', \STR_PAD_LEFT);
         }
         return $r;
     }
@@ -279,10 +279,10 @@ namespace x\minify\x\css {
                 $c = 0.5 - 0.5 * \max(-1, \min($k - 3, 9 - $k, 1));
                 $c = $c * (1 - $w - $b) + $w;
             }
-            $r .= \sprintf('%02x', (int) \round($c * 255));
+            $r .= \str_pad(\dechex((int) \round($c * 255)), 2, '0', \STR_PAD_LEFT);
         }
         if (4 === $n) {
-            $r .= \sprintf('%02x', (int) \round($a * 255));
+            $r .= \str_pad(\dechex((int) \round($a * 255)), 2, '0', \STR_PAD_LEFT);
         }
         return $r;
     }
@@ -333,7 +333,7 @@ namespace x\minify\x\css {
                 return;
             }
             $max = $p ? 100 : (3 === $k ? 1 : 255);
-            $r .= \sprintf('%02x', (int) \round(\max(0, \min($v / $max, 1)) * 255));
+            $r .= \str_pad(\dechex((int) \round(\max(0, \min($v / $max, 1)) * 255)), 2, '0', \STR_PAD_LEFT);
         }
         return $r;
     }
