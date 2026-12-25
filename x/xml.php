@@ -241,7 +241,7 @@ namespace x\minify\x\xml {
         $at = $k;
         return $r;
     }
-    function s(array $a, $bool = 0, $quote = 0, $void = 1) {
+    function s(array $a, $bool = 0, $strict = 0, $void = 1) {
         if (!$a) {
             return null;
         }
@@ -251,7 +251,7 @@ namespace x\minify\x\xml {
             if (\is_array($v)) {
                 $w = 0;
                 if (0 === $v[0]) {
-                    if ('!' !== ($v[1][4] ?? 0) && false === \strpos($v[1], '@cc_on') && false === \strpos($v[1], '@license')) {
+                    if ('!' !== ($v[1][4] ?? 0) && false === \strpos($v[1], '@license') && false === \strpos($v[1], '@preserve')) {
                         continue;
                     }
                     $c = '<!--' . \strtr(\substr($v[1], 5), ["\r\n" => "\n", "\r" => "\n"]);
@@ -312,7 +312,7 @@ namespace x\minify\x\xml {
                             }
                         }
                     }
-                    $s .= ($t[2] ? ($quote && false === \strpos(c2, $s[-1]) ? ' ' : "") . '/' : "") . '>';
+                    $s .= ($t[2] ? ($strict && false === \strpos(c2, $s[-1]) ? ' ' : "") . '/' : "") . '>';
                     continue;
                 }
                 // <https://www.w3.org/TR/xml#NT-PI>

@@ -1,0 +1,6 @@
+@asdf ( asdf : calc( asdf * 0.5 ) ) {
+  asdf : calc( asdf * 0.5 ) ;
+  asdf : calc( asdf + 0.5 ) ;
+  asdf : calc( asdf - 0.5 ) ;
+  asdf : calc( asdf / 0.5 ) ;
+}

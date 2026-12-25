@@ -9,9 +9,96 @@ namespace {
 }
 
 namespace x\minify\x {
-    use x\minify\x\{css, js, xml};
     function svg(?string $value): ?string {
-        $a = xml\a($value ?? "");
+        return svg\s(svg\a($value ?? ""));
+    }
+}
+
+namespace x\minify\x\svg {
+    use x\minify\x\{function css, function js, xml};
+    const a1 = [
+        'alignment-baseline' => 1,
+        'baseline-shift' => 'px',
+        'clip-path' => 1,
+        'clip-rule' => 1,
+        'color' => 1,
+        'color-interpolation' => 1,
+        'color-interpolation-filters' => 1,
+        'cursor' => 1,
+        'cx' => 'px',
+        'cy' => 'px',
+        'display' => 1,
+        'dominant-baseline' => 1,
+        'dx' => 'px',
+        'dy' => 'px',
+        'fill' => 1,
+        'fill-opacity' => 1,
+        'fill-rule' => 1,
+        'filter' => 1,
+        'flood-color' => 1,
+        'flood-opacity' => 1,
+        'font-family' => 1,
+        'font-size' => 'px',
+        'font-size-adjust' => 1,
+        'font-stretch' => 1,
+        'font-style' => 1,
+        'font-variant' => 1,
+        'font-weight' => 1,
+        'fr' => 'px',
+        'fx' => 'px',
+        'fy' => 'px',
+        'gradientTransform' => 1,
+        'height' => 'px',
+        'image-rendering' => 1,
+        'letter-spacing' => 'px',
+        'lighting-color' => 1,
+        'marker-end' => 1,
+        'marker-mid' => 1,
+        'marker-start' => 1,
+        'markerHeight' => 'px',
+        'markerWidth' => 'px',
+        'mask' => 1,
+        'opacity' => 1,
+        'overflow' => 1,
+        'paint-order' => 1,
+        'patternTransform' => 1,
+        'pointer-events' => 1,
+        'r' => 'px',
+        'refX' => 'px',
+        'refY' => 'px',
+        'rx' => 'px',
+        'ry' => 'px',
+        'shape-rendering' => 1,
+        'startOffset' => 'px',
+        'stop-color' => 1,
+        'stop-opacity' => 1,
+        'stroke' => 1,
+        'stroke-dasharray' => 'px',
+        'stroke-dashoffset' => 'px',
+        'stroke-linecap' => 1,
+        'stroke-linejoin' => 1,
+        'stroke-miterlimit' => 1,
+        'stroke-opacity' => 1,
+        'stroke-width' => 'px',
+        'text-anchor' => 1,
+        'text-decoration' => 1,
+        'text-rendering' => 1,
+        'textLength' => 'px',
+        'transform' => 1,
+        'transform-origin' => 1,
+        'vector-effect' => 1,
+        'visibility' => 1,
+        'width' => 'px',
+        'word-spacing' => 'px',
+        'x' => 'px',
+        'x1' => 'px',
+        'x2' => 'px',
+        'y' => 'px',
+        'y1' => 'px',
+        'y2' => 'px',
+    ];
+    function a(string $s) {
+        $a = xml\a($s);
         foreach ($a as $k => $v) {
             if (!\is_array($v)) {
                 continue;
@@ -30,19 +117,18 @@ namespace x\minify\x {
                         continue;
                     }
                     $q = false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "";
-                    if (\is_callable($f = __NAMESPACE__ . "\\svg\\" . \strtr($kk, '-', '_'))) {
-                        if ("" !== ($vvv = $f($q ? \substr($vv, 1, -1) : $vv, $t[0]))) {
-                            $s .= $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
-                        }
-                        continue;
-                    }
-                    foreach (svg\a1 as $kkk => $vvv) {
-                        foreach ($vvv as $kkkk) {
-                            if ($kk === $kkkk && "" !== ($vvvv = svg\style($kkkk . ':' . ($q ? \substr($vv, 1, -1) : $vv)))) {
-                                $s .= $q . \htmlspecialchars(\substr($vvvv, \strlen($kk) + 1), \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
-                                continue 3;
+                    if ($kkk = a1[$kk = \strtolower($kk)] ?? 0) {
+                        if ("" !== ($vvv = \substr(k\style($kk . ':' . ($q ? \substr($vv, 1, -1) : $vv)), \strlen($kk) + 1))) {
+                            if (\is_string($kkk) && $kkk === \substr($vvv, $u = -\strlen($kkk))) {
+                                $vvv = \substr($vvv, 0, $u);
                             }
+                            $s .= $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
+                            continue;
                         }
+                    }
+                    if (\is_callable($f = __NAMESPACE__ . "\\k\\" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f($q ? \substr($vv, 1, -1) : $vv, $t[0]))) {
+                        $s .= $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
+                        continue;
                     }
                     $s .= $vv;
                 }
@@ -59,23 +145,17 @@ namespace x\minify\x {
                 }
             }
         }
-        return xml\s($a);
+        return $a;
+    }
+    function s(array $a, $bool = 0, $strict = 0, $void = 1) {
+        return xml\s($a, $bool, $strict, $void);
     }
 }
 
-namespace x\minify\x\svg {
-    use function x\minify\x\css, x\minify\x\xml\w;
-    const a1 = [
-        ['alignment-baseline', 'clip-rule', 'color-interpolation', 'color-interpolation-filters', 'display', 'dominant-baseline', 'fill-rule', 'image-rendering', 'overflow', 'paint-order', 'pointer-events', 'shape-rendering', 'stroke-linecap', 'stroke-linejoin', 'text-anchor', 'text-decoration', 'text-rendering', 'vector-effect', 'visibility'],
-        ['baseline-shift', 'cx', 'cy', 'font-size', 'height', 'letter-spacing', 'r', 'rx', 'ry', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-miterlimit', 'stroke-width', 'width', 'word-spacing', 'x', 'x1', 'x2', 'y', 'y1', 'y2'],
-        ['clip-path', 'cursor', 'filter', 'marker-end', 'marker-mid', 'marker-start', 'mask'],
-        ['color', 'fill', 'flood-color', 'lighting-color', 'stop-color', 'stroke'],
-        ['fill-opacity', 'flood-opacity', 'opacity', 'stop-opacity', 'stroke-opacity'],
-        ['font-family', 'font-size-adjust', 'font-stretch', 'font-style', 'font-variant', 'font-weight'],
-        ['gradientTransform', 'patternTransform', 'transform', 'transform-origin']
-    ];
+namespace x\minify\x\svg\k {
+    use x\minify\x\{function css};
     function d(string $s, $n = 0) {
-        return 'path' === $n ? \trim(w($s)) : $s;
+        return 'path' === $n ? \trim(\preg_replace('/\s+/', ' ', $s)) : $s;
     }
     function media(string $s) {
         return \substr(style('@x ' . $s . '{}'), 3, -2);

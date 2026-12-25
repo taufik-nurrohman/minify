@@ -7,7 +7,6 @@ namespace x\minify\x {
 }
 
 namespace x\minify\x\php {
-    const c0 = "\0";
     const c1 = " \f\n\r\t\v";
     const c2 = '"' . "'";
     const c3 = c1 . c2 . '!#$%&()*+,-./:;<=>?@[\]^_`{|}~';
@@ -89,7 +88,7 @@ namespace x\minify\x\php {
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
                 if (0 === $v[0]) {
-                    if (false === \strpos('!*', $v[1][2] ?? c0) && false === \strpos($v[1], '@license')) {
+                    if ('!' !== ($v[1][2] ?? 0) && false === \strpos($v[1], '@license') && false === \strpos($v[1], '@preserve')) {
                         continue;
                     }
                     if ('/' === $v[1][1]) {

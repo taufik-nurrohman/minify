@@ -14,15 +14,19 @@ namespace x\minify\x\css {
     const a3 = ['#000080' => 'navy', '#008000' => 'green', '#008080' => 'teal', '#4b0082' => 'indigo', '#800000' => 'maroon', '#800080' => 'purple', '#808000' => 'olive', '#808080' => 'gray', '#a0522d' => 'sienna', '#a52a2a' => 'brown', '#c0c0c0' => 'silver', '#cd853f' => 'peru', '#d2b48c' => 'tan', '#da70d6' => 'orchid', '#dda0dd' => 'plum', '#ee82ee' => 'violet', '#f00' => 'red', '#f0e68c' => 'khaki', '#f0ffff' => 'azure', '#f5deb3' => 'wheat', '#f5f5dc' => 'beige', '#fa8072' => 'salmon', '#faf0e6' => 'linen', '#ff6347' => 'tomato', '#ff7f50' => 'coral', '#ffa500' => 'orange', '#ffc0cb' => 'pink', '#ffd700' => 'gold', '#ffe4c4' => 'bisque', '#fffafa' => 'snow', '#fffff0' => 'ivory'];
     const a4 = ['aliceblue' => '#f0f8ff', 'antiquewhite' => '#faebd7', 'aquamarine' => '#7fffd4', 'black' => '#000', 'blanchedalmond' => '#ffebcd', 'blueviolet' => '#8a2be2', 'burlywood' => '#deb887', 'cadetblue' => '#5f9ea0', 'chartreuse' => '#7fff00', 'chocolate' => '#d2691e', 'cornflowerblue' => '#6495ed', 'cornsilk' => '#fff8dc', 'darkblue' => '#00008b', 'darkcyan' => '#008b8b', 'darkgoldenrod' => '#b8860b', 'darkgray' => '#a9a9a9', 'darkgreen' => '#006400', 'darkgrey' => '#a9a9a9', 'darkkhaki' => '#bdb76b', 'darkmagenta' => '#8b008b', 'darkolivegreen' => '#556b2f', 'darkorange' => '#ff8c00', 'darkorchid' => '#9932cc', 'darksalmon' => '#e9967a', 'darkseagreen' => '#8fbc8f', 'darkslateblue' => '#483d8b', 'darkslategray' => '#2f4f4f', 'darkslategrey' => '#2f4f4f', 'darkturquoise' => '#00ced1', 'darkviolet' => '#9400d3', 'deeppink' => '#ff1493', 'deepskyblue' => '#00bfff', 'dodgerblue' => '#1e90ff', 'firebrick' => '#b22222', 'floralwhite' => '#fffaf0', 'forestgreen' => '#228b22', 'fuchsia' => '#f0f', 'gainsboro' => '#dcdcdc', 'ghostwhite' => '#f8f8ff', 'goldenrod' => '#daa520', 'greenyellow' => '#adff2f', 'honeydew' => '#f0fff0', 'indianred' => '#cd5c5c', 'lavender' => '#e6e6fa', 'lavenderblush' => '#fff0f5', 'lawngreen' => '#7cfc00', 'lemonchiffon' => '#fffacd', 'lightblue' => '#add8e6', 'lightcoral' => '#f08080', 'lightcyan' => '#e0ffff', 'lightgoldenrodyellow' => '#fafad2', 'lightgray' => '#d3d3d3', 'lightgreen' => '#90ee90', 'lightgrey' => '#d3d3d3', 'lightpink' => '#ffb6c1', 'lightsalmon' => '#ffa07a', 'lightseagreen' => '#20b2aa', 'lightskyblue' => '#87cefa', 'lightslategray' => '#789', 'lightslategrey' => '#789', 'lightsteelblue' => '#b0c4de', 'lightyellow' => '#ffffe0', 'limegreen' => '#32cd32', 'magenta' => '#f0f', 'mediumaquamarine' => '#66cdaa', 'mediumblue' => '#0000cd', 'mediumorchid' => '#ba55d3', 'mediumpurple' => '#9370db', 'mediumseagreen' => '#3cb371', 'mediumslateblue' => '#7b68ee', 'mediumspringgreen' => '#00fa9a', 'mediumturquoise' => '#48d1cc', 'mediumvioletred' => '#c71585', 'midnightblue' => '#191970', 'mintcream' => '#f5fffa', 'mistyrose' => '#ffe4e1', 'moccasin' => '#ffe4b5', 'navajowhite' => '#ffdead', 'olivedrab' => '#6b8e23', 'orangered' => '#ff4500', 'palegoldenrod' => '#eee8aa', 'palegreen' => '#98fb98', 'paleturquoise' => '#afeeee', 'palevioletred' => '#db7093', 'papayawhip' => '#ffefd5', 'peachpuff' => '#ffdab9', 'powderblue' => '#b0e0e6', 'rebeccapurple' => '#639', 'rosybrown' => '#bc8f8f', 'royalblue' => '#4169e1', 'saddlebrown' => '#8b4513', 'sandybrown' => '#f4a460', 'seagreen' => '#2e8b57', 'seashell' => '#fff5ee', 'slateblue' => '#6a5acd', 'slategray' => '#708090', 'slategrey' => '#708090', 'steelblue' => '#4682b4', 'transparent' => '#0000', 'turquoise' => '#40e0d0', 'white' => '#fff', 'whitesmoke' => '#f5f5f5', 'yellow' => '#ff0', 'yellowgreen' => '#9acd32'];
     const a5 = ['collection' => 1, 'embedded-opentype' => 1, 'opentype' => 2, 'svg' => 1, 'truetype' => 2, 'woff' => 2, 'woff2' => 2];
-    const a6 = ['background' => '0 0', 'border' => '0', 'border-bottom' => '0', 'border-left' => '0', 'border-right' => '0', 'border-top' => '0', 'column-rule' => '0', 'mask' => '0 0', 'outline' => '0'];
+    const a6 = [
+        'bold' => ['font-weight' => '700'],
+        'none' => ['background' => '0 0', 'border' => '0', 'border-bottom' => '0', 'border-left' => '0', 'border-right' => '0', 'border-top' => '0', 'column-rule' => '0', 'mask' => '0 0', 'outline' => '0'],
+        'normal' => ['content' => 'none', 'font-stretch' => '100%', 'font-weight' => '400', 'font-width' => '100%', 'letter-spacing' => '0', 'row-gap' => '0', 'word-spacing' => '0'],
+    ];
     const a7 = ['border-block-color' => 2, 'border-block-style' => 2, 'border-block-width' => 2, 'border-bottom-left-radius' => 2, 'border-bottom-right-radius' => 2, 'border-color' => 4, 'border-end-end-radius' => 2, 'border-end-start-radius' => 2, 'border-image-outset' => 4, 'border-image-repeat' => 2, 'border-image-slice' => 4, 'border-image-width' => 4, 'border-inline-color' => 2, 'border-inline-style' => 2, 'border-inline-width' => 2, 'border-radius' => 4, 'border-spacing' => 2, 'border-start-end-radius' => 2, 'border-start-start-radius' => 2, 'border-style' => 4, 'border-top-left-radius' => 2, 'border-top-right-radius' => 2, 'border-width' => 4, 'gap' => 2, 'inset' => 4, 'inset-block' => 2, 'inset-inline' => 2, 'margin' => 4, 'margin-block' => 2, 'margin-inline' => 2, 'overflow' => 2, 'overscroll-behavior' => 2, 'padding' => 4, 'padding-block' => 2, 'padding-inline' => 2, 'scroll-margin' => 4, 'scroll-margin-block' => 2, 'scroll-margin-inline' => 2, 'scroll-padding' => 4, 'scroll-padding-block' => 2, 'scroll-padding-inline' => 2];
-    const c0 = "\0";
     const c1 = " \f\n\r\t\v";
     const c2 = "'" . '"';
     const c3 = "\\";
     const c4 = ',;{}';
     const c5 = c1 . c2 . c4 . '()/:[]';
     const c6 = '+<>|~';
+    const c7 = "\x0\x1\x2\x3\x4\x5\x6\x7\x8\xe\xf\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x7f";
     const c8 = '0123456789';
     function a(string $s) {
         $i = $query = 0;
@@ -360,15 +364,17 @@ namespace x\minify\x\css {
         if (!$a) {
             return null;
         }
-        $calc = $key = $query = $start = $value = 0;
+        $calc = $key = $o = $query = $start = $value = 0;
         $hsl = $hwb = $rgb = 0;
+        $open = [];
         $s = "";
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
                 if (0 === $v[0]) {
-                    if (false === \strpos('!*', $v[1][2] ?? c0) && false === \strpos($v[1], '@cc_on') && false === \strpos($v[1], '@license')) {
+                    if ('!' !== ($v[1][2] ?? 0) && false === \strpos($v[1], '@license') && false === \strpos($v[1], '@preserve')) {
                         continue;
                     }
+                    $between = $o === \strlen($s);
                     $c = '/*' . \strtr(\substr($v[1], 3), ["\r\n" => "\n", "\r" => "\n"]);
                     if (false === \strpos($c, "\n")) {
                         $at = '*/' === \substr($c, -2);
@@ -377,6 +383,9 @@ namespace x\minify\x\css {
                         }
                     } else {
                         $s .= $c;
+                    }
+                    if ($between) {
+                        $o = \strlen($s);
                     }
                     continue;
                 }
@@ -389,7 +398,7 @@ namespace x\minify\x\css {
                             $q = 1;
                         } else if (\strcspn($w, c3 . c5) !== \strlen($w)) {
                             $q = 1;
-                        } else if (\preg_match('~^[-_\x{00a0}-\x{10ffff}]+$~u', $w)) {
+                        } else if (\preg_match('/[-_\xa0-\x{10ffff}]/u', $w)) {
                             $q = 0;
                         }
                         if (!$q) {
@@ -399,21 +408,28 @@ namespace x\minify\x\css {
                     }
                     // <https://drafts.csswg.org/css-fonts#font-face-src-parsing>
                     if ('format(' === p2v($a, $k)) {
-                        // TODO
-                        echo json_encode(v($v[1]));
-                        echo '<br>';
+                        $f = \strtolower(v($v[1]));
+                        if (isset(a5[$f])) {
+                            $s .= $f;
+                            continue;
+                        }
+                        if ('-variations' === \substr($f, -11) && isset(a5[$f = \substr($f, 0, -11)])) {
+                            $s .= $f . ')tech(variations';
+                            continue;
+                        }
                     }
                     // <https://www.w3.org/TR/css-values-3#urls>
                     if ('url(' === p2v($a, $k)) {
-                        // TODO
-                        echo json_encode(v($v[1]));
-                        echo '<br>';
+                        if (\strcspn($v[1], c1 . c2 . c3 . '()' . c7, 1) === \strlen($v[1]) - 2) {
+                            $s .= v($v[1]);
+                            continue;
+                        }
                     }
                 }
                 $s .= $v[1];
                 continue;
             }
-            if ($start && (';' === $v || '}' == $v || '!' === $v[0])) {
+            if ($start && false !== \strpos('!;}', $v[0])) {
                 $s = \substr($s, 0, $start) . t(\substr($s, $start), $key);
                 $start = 0;
             }
@@ -428,9 +444,18 @@ namespace x\minify\x\css {
             } else if ('@' === $v[0]) {
                 $query = $v;
             }
+            if ($calc) {
+                if ('(' === $v || '(' === $v[-1]) {
+                    ++$calc; // `(`, `min(`, `var(`, etc.
+                } else if (')' === $v || ')' === $v[0]) {
+                    --$calc;
+                }
+            } else if (('(' === $v || '(' === $v[-1]) && isset(a1[\strtolower(\substr($v, 0, -1))])) {
+                $calc = 1;
+            }
             if ('(' === $v || '(' === $v[-1]) {
-                $hsl = $rgb = 0;
-            } else if (')' === $v) {
+                $hsl = $hwb = $rgb = 0;
+            } else if (')' === $v || ')' === $v[0]) {
                 $s = \rtrim($s, ',');
                 if ($hsl && ($hex = hsl2hex(\explode(' ', \strtr(\substr($s, $hsl), [',' => ' ', '/' => ' ']))))) {
                     $s = \substr($s, 0, $hsl - 4) . hex($hex);
@@ -449,12 +474,6 @@ namespace x\minify\x\css {
                 }
             } else if ('}' === $v) {
                 $s = \rtrim($s, ';');
-            }
-            if ($calc || ('(' === $v[-1] && isset(a1[\substr($v, 0, -1)]))) {
-                if (\strcspn($v, '()') !== \strlen($v)) {
-                    // TODO: `calc(…)` may contain comment(s)
-                    $calc = \max(0, $calc + \substr_count($v, '(') - \substr_count($v, ')'));
-                }
             }
             // <https://www.w3.org/TR/css-values-4#calc-syntax>
             if ($calc && false !== \strpos('*+-/', $v)) {
@@ -477,12 +496,22 @@ namespace x\minify\x\css {
                 continue;
             }
             if (false !== \strpos(c4 . c6 . '/:', $v)) {
-                if (';' === $v) {
-                    $calc = 0;
-                } else if ('{' === $v) {
+                if (false !== \strpos(';{}', $v)) {
                     $calc = $query = $value = 0;
-                } else if ('}' === $v) {
-                    $calc = $query = $value = 0;
+                    if ('{' === $v) {
+                        $open[] = $o;
+                    } else if ('}' === $v) {
+                        $at = \array_pop($open);
+                        if (null !== $at && '{' === ($s[-1] ?? 0)) {
+                            $h = \substr($s, $at, -1);
+                            if ('@' !== $h[0] && 0 !== \strpos($h, '--')) {
+                                $s = \substr($s, 0, $o = $at);
+                                continue;
+                            }
+                        }
+                    }
+                    $o = \strlen($s .= $v);
+                    continue;
                 }
                 $s .= $v;
                 continue;
@@ -502,36 +531,37 @@ namespace x\minify\x\css {
                 // Assume a chunk that starts with a number-like as a unit value
                 } else if ('-' === $c[0] && \strspn($c, c8 . '.', 1) || \strspn($c, c8 . '.')) {
                     $v = n($c, $calc);
-                } else if ('none' === $c && ':' === p2v($a, $k, $at) && \is_string($p = p2v($a, $at)) && isset(a6[$p = \strtolower($p)])) {
+                } else if (isset(a6[$c]) && ':' === p2v($a, $k, $at) && \is_string($b = p2v($a, $at)) && isset(a6[$c][$b = \strtolower($b)])) {
                     $e = n2t($a, $k);
-                    if (!$e || ';' === $e || '}' === $e || \is_string($e) && '!' !== $e[0]) {
-                        $v = a6[$p];
+                    if (!$e || !\is_string($e) || false !== \strpos('!;}', $e[0])) {
+                        $v = a6[$c][$b];
                     }
                 }
             }
             if ("" !== $s) {
-                $z = $s[-1];
+                $e = $s[-1];
                 if (!(
                     // `! important`
                     // `= asdf`
-                    false !== \strpos('!=', $z) ||
-                    // `asdf * asdf`, `asdf / asdf`
-                    $calc && false !== \strpos('*/', $z) ||
+                    false !== \strpos('!=', $e) ||
+                    // `* asdf`, `/ asdf`
+                    $calc && false !== \strpos('*/', $e) ||
                     // `@asdf (asdf: asdf) asdf (` → `@asdf (asdf:asdf)asdf (`
                     // `asdf: asdf(asdf) asdf` → `asdf:asdf(asdf)asdf`
-                    !$calc && ($query || $value) && ')' === $z ||
-                    false !== \strpos(c2 . c4 . c6 . '([/:', $z)
-                ) && ' ' !== $z) {
+                    !$calc && ($query || $value) && ')' === $e ||
+                    false !== \strpos(c2 . c4 . c6 . '([/:' . ($calc ? '.' : ""), $e)
+                ) && ' ' !== $e) {
                     $s .= ' ';
                 }
             }
             $s .= $v;
             if ($value) {
-                if ('hsl(' === $v) {
+                $c = \strtolower($v);
+                if ('hsl(' === $c) {
                     $hsl = \strlen($s);
-                } else if ('hwb(' === $v) {
+                } else if ('hwb(' === $c) {
                     $hwb = \strlen($s);
-                } else if ('rgb(' === $v) {
+                } else if ('rgb(' === $c) {
                     $rgb = \strlen($s);
                 }
             }

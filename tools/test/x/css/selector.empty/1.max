@@ -1,0 +1,69 @@
+asdf-1 {
+  asdf : asdf ;
+}
+
+asdf-1-1 {
+  asdf : asdf ;
+  asdf {
+
+  }
+}
+
+asdf-1-2 {
+  asdf : asdf ;
+  asdf {
+    asdf : asdf ;
+  }
+}
+
+asdf-2 {
+
+}
+
+asdf-2-1 {
+  asdf {
+
+  }
+}
+
+asdf-2-2 {
+  asdf {
+    asdf : asdf ;
+  }
+}
+
+asdf-3 {
+  /* asdf */
+}
+
+asdf-3-1 {
+  /* asdf */
+  asdf {
+
+  }
+}
+
+asdf-3-2 {
+  /* asdf */
+  asdf {
+    asdf : asdf ;
+  }
+}
+
+asdf-4 {
+  /*! asdf */
+}
+
+asdf-4-1 {
+  /*! asdf */
+  asdf {
+
+  }
+}
+
+asdf-4-2 {
+  /*! asdf */
+  asdf {
+    asdf : asdf ;
+  }
+}

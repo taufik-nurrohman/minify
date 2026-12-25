@@ -1,5 +1,8 @@
 @font-face {
-  src : url( "http://asdf" ) format( "asdf" ) tech( asdf );
-  src : url( "http://asdf" ) format( "svg" ) tech( variations );
-  src : url( "http://asdf" ) format( "woff-variations" );
+  font-stretch : normal ;
+  font-weight : bold ;
+  font-weight : normal ;
+  src : url( "http://asdf" ) format( "asdf" ) tech( asdf ) ;
+  src : url( "http://asdf" ) format( "svg" ) tech( variations ) ;
+  src : url( "http://asdf" ) format( "woff-variations" ) ;
 }
