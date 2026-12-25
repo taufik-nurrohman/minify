@@ -1,11 +1,11 @@
-@import 'http://asdf' ;
-@import 'http://asdf' asdf ;
-@import 'http://asdf' asdf , asdf ;
+@import 'asdf://asdf' ;
+@import 'asdf://asdf' asdf ;
+@import 'asdf://asdf' asdf , asdf ;
 
-@import url( 'http://asdf' ) ;
-@import url( 'http://asdf' ) asdf ;
-@import url( 'http://asdf' ) asdf , asdf ;
+@import url( 'asdf://asdf' ) ;
+@import url( 'asdf://asdf' ) asdf ;
+@import url( 'asdf://asdf' ) asdf , asdf ;
 
-@import url( 'http://asdf?asdf=(asdf)' ) ;
-@import url( 'http://asdf?asdf=(asdf)' ) asdf ;
-@import url( 'http://asdf?asdf=(asdf)' ) asdf , asdf ;
+@import url( 'asdf://asdf?asdf=(asdf)' ) ;
+@import url( 'asdf://asdf?asdf=(asdf)' ) asdf ;
+@import url( 'asdf://asdf?asdf=(asdf)' ) asdf , asdf ;

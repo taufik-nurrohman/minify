@@ -1,1 +1,1 @@
-@font-face{font-stretch:100%;font-weight:700;font-weight:400;src:url(http://asdf)format("asdf")tech(asdf);src:url(http://asdf)format(svg)tech(variations);src:url(http://asdf)format(woff)tech(variations)}
+@font-face{font-stretch:100%;font-weight:700;font-weight:400;src:url(asdf://asdf)format("asdf")tech(asdf);src:url(asdf://asdf)format(svg)tech(variations);src:url(asdf://asdf)format(woff)tech(variations);src:url(asdf://asdf)format(woff)tech("variations")}

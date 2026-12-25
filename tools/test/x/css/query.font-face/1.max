@@ -2,7 +2,9 @@
   font-stretch : normal ;
   font-weight : bold ;
   font-weight : normal ;
-  src : url( "http://asdf" ) format( "asdf" ) tech( asdf ) ;
-  src : url( "http://asdf" ) format( "svg" ) tech( variations ) ;
-  src : url( "http://asdf" ) format( "woff-variations" ) ;
+  src : url( "asdf://asdf" ) format( "asdf" ) tech( asdf ) ;
+  src : url( "asdf://asdf" ) format( "svg" ) tech( variations ) ;
+  src : url( "asdf://asdf" ) format( "woff-variations" ) ;
+  /* We do not validate thing(s). It is your responsibility to ensure the validity of your code! */
+  src : url( "asdf://asdf" ) format( "woff" ) tech( "variations" ) ;
 }
