@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="blog.xsl"?><!DOCTYPE blog[<!ENTITY site "Example Blog">]><blog xmlns="http://example.com/blog" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:unused="http://example.com/unused" version="1.0"><title>&site;</title><post id="1" status="published"><title>Hello &amp; Welcome</title><dc:creator>Jane Doe</dc:creator><published>2026-12-01T09:30:00+07:00</published><tags><tag>intro</tag><tag>news</tag></tags><summary>A summary with leading, trailing, and repeated whitespace.</summary><content type="html"><![CDATA[
+<p>Raw <strong>HTML</strong> here.</p>
+<pre>
+  indented code
+      stays as is
+</pre>
+<!-- not an XML comment -->
+        ]]></content></post><post id="2" status="draft"><title>Whitespace &lt;Tests&gt;</title><dc:creator>Budi Santoso</dc:creator><published>2026-12-20T14:00:00+07:00</published><tags/><summary/><content type="xml"><p>Keep <em>this</em><strong>space</strong> between.</p></content><code xml:space="preserve">function hi() {
+    return   "hi";
+}</code><note attr='He said "hi"'>Unicode: café, 日本語, 🎉, &#xa9;</note><separator/></post></blog>

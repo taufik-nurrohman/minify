@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<?test-instruction keep="maybe"?>
+<!-- Regular comment: should be removed -->
+<!--! Important comment: some minifiers keep this -->
+<svg version="1.1"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:unused="http://example.com/unused"
+     width="200px" height="200px"
+     viewBox="0 0 200 200">
+
+  <title>Minification test</title>
+  <desc>Covers common XML and SVG structures.</desc>
+
+  <metadata>
+    <unused:info author="tester">Editor metadata</unused:info>
+  </metadata>
+
+  <style type="text/css"><![CDATA[
+    /* CSS comment */
+    :root { --accent: #ff0000; }
+    .box   { fill: var(--accent);   stroke: #000000; stroke-width: 2px; }
+    .label { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+    .unused-class { fill: blue; }
+    text::after { content: "  <keep> /* not a comment */  "; }
+    @media (prefers-color-scheme: dark) {
+      .label { fill: #ffffff; }
+    }
+  ]]></style>
+
+  <defs>
+    <linearGradient id="gradient-with-long-name" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="1.0" />
+    </linearGradient>
+    <circle id="dot" r="5" />
+    <linearGradient id="never-used" />
+  </defs>
+
+  <!-- Empty group and nested groups -->
+  <g></g>
+  <g>
+    <g transform="translate(0, 0)">
+      <rect class="box" x="10.000000" y="10.000000" width="80.500000" height="40" rx="0" />
+    </g>
+  </g>
+
+  <rect x="100" y="10" width="90" height="40" fill="url(#gradient-with-long-name)" />
+
+  <path style="fill: none; stroke: #008000; stroke-width: 3;"
+        d="M 10.0000,100.0000
+           L 50.0000,70.0000
+           L 90.0000,100.0000
+           C 110.123456,130.654321 150.000000,130.000000 190.000000,100.000000
+           Z" />
+
+  <use xlink:href="#dot" x="30" y="140" />
+  <use href="#dot" x="50" y="140" fill="orange" />
+
+  <text class="label" x="10" y="170">Hello   &amp;   &lt;world&gt; &#169;</text>
+  <text x="10" y="190" xml:space="preserve">  spaces   must   stay  </text>
+
+  <rect width="0" height="0" display="none" />
+
+  <script type="application/ecmascript"><![CDATA[
+    // JS comment
+    var message = "a < b && c > d";
+  ]]></script>
+</svg>

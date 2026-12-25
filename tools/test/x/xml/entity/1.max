@@ -1,12 +1,12 @@
 <asdf
 
-asdf = "&#10084;  &amp;  &apos;  &gt;  &lt;  &quot;  '"
+asdf = "&#10084;  &amp;  &apos;  &gt;  &lt;  &quot;  '  &CounterClockwiseContourIntegral;"
 
-asdf = '&#10084;  &amp;  &apos;  &gt;  &lt;  &quot;  "'
+asdf = '&#10084;  &amp;  &apos;  &gt;  &lt;  &quot;  "  &CounterClockwiseContourIntegral;'
 
 >
 
-  &#10084;  &amp;  &apos;  &gt;  &lt;  &quot;  "  '
+  &#10084;  &amp;  &apos;  &gt;  &lt;  &quot;  "  '  &CounterClockwiseContourIntegral;
 
 </asdf
 

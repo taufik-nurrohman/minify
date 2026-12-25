@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// 1. Single-line
+/* 2. Block */
+/*
+ * 3. Multi-line block
+ */
+/** 4. JSDoc @param {number} x */
+/*! 5. Legal, usually preserved */
+// @license 6. License annotation
+/* @preserve 7. Preserve annotation */
+<!-- 8. HTML-like open (non-module scripts only)
+--> 9. HTML-like close (must start a line)
+/**/ /***/ // 10. Empty and star-only blocks
+// 11. Markers inside a line comment: /* not opened
+/* 12. Markers inside a block comment: // <!-- --> /* */
+
+const out = [];
+const log = (...v) => out.push(v.join(" "));
+
+// 13. Between tokens
+log(1 /* a */ + /* b */ 2, typeof/* c */log, [/* d */].length);
+
+// 14. A block comment with a line break triggers semicolon insertion
+function asi() {
+  return /*
+  */ 42;
+}
+log(asi()); // "undefined"
+
+// 15. Things that look like comments but aren't
+log("// string", '/* string */', `<!-- template -->`, /\/*regex*\//.source);
+
+// 16. Minifier annotations
+const pure = /*#__PURE__*/ Math.max(1, 2);
+const alsoPure = /* @__PURE__ */ Math.min(1, 2);
+/* @__NO_SIDE_EFFECTS__ */
+function noSideEffects() { return 1; }
+log(pure, alsoPure, noSideEffects()); // 17. Trailing comment
+
+//# sourceURL=18-magic-comment.js
+
+// Literals
+log(123, 1.5, .5, 5., 1e3, 0x1F, 0o17, 0b101, 1_000, 10n);
+log('a"b', "a'b", '\n\t\\\x41\u0041\u{1F600}');
+log(`sum: ${1 + 2} ${`nested ${3}`}`);
+log(/a\/[/]b/gi, true, false, null, undefined, NaN, Infinity);
+
+// Identifiers
+let $ = 1, _ = 2, π = 3, of = 4, get = 5;
+log($, _, π, of, get, { if: 1, class: 2 }.class);
+
+// Operators
+let a = 6, b = 3;
+log(a + b, a - b, a * b, a / b, a % b, a ** b);
+log(a & b, a | b, a ^ b, ~a, a << b, a >> 1, -a >>> 1);
+log(a == b, a != b, a === b, a !== b, a < b, a > b, a <= b, a >= b);
+log(a && b, a || b, a ?? b, !a, a ? b : 0);
+a += 2; a -= 1; a *= 3; a /= 3; a %= 5; a **= 3;
+a <<= 1; a >>= 1; a >>>= 0; a &= 7; a |= 8; a ^= 1;
+a &&= 4; a ||= 5; a ??= 6;
+log(a, a++, ++a, a--, --a);
+log(a + +b, a - -b, a++ + ++b, typeof a, void 0, "x" in { x: 1 });
+
+// Destructuring, spread, optional chaining
+const [x, ...rest] = [1, 2, 3];
+const { p, ...others } = { p: 1, q: 2 };
+log(x, rest, p, Object.keys({ ...others }), others?.q, others.z?.[0]);
+
+// Control flow
+outer: for (let i = 0; i < 3; i++) {
+  if (i === 1) continue outer;
+  else if (i === 2) break;
+  log(i);
+}
+for (const k in { y: 1 }) log(k);
+for (const v of [7]) log(v);
+let n = 0;
+do n++; while (n < 3);
+switch (n) { case 3: log("three"); break; default: log("other"); }
+try { throw new Error("boom"); } catch (e) { log(e.message); } finally { log("done"); }
+
+// Functions and classes
+function f(y = 1, ...z) { return this === undefined || y + z.length; }
+function* g() { yield 1; yield* [2]; }
+class A { hi() { return "hi"; } }
+class B extends A {
+  #s = "!";
+  static n = 1;
+  get s() { return this.#s; }
+  hi() { return super.hi() + this.s; }
+}
+log(f(), [...g()], new B().hi(), B.n, new B() instanceof A, delete {}.x);
+
+// Semicolon insertion trap
+let c = 1
+;[c].forEach(v => log(v))
+
+;(async () => {
+  log(await Promise.resolve("async"));
+  console.log(out.join("\n"));
+})();

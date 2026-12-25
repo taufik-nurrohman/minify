@@ -1,13 +1,14 @@
 PHP Minify
 ==========
 
-![css.php] ![html.php] ![js.php] ![json.php] ![php.php] ![xml.php]
+![css.php] ![html.php] ![js.php] ![json.php] ![php.php] ![svg.php] ![xml.php]
 
  [css.php]: https://img.shields.io/github/size/taufik-nurrohman/minify/x/css.php?branch=main&color=%234f5d95&label=css.php&labelColor=%231f2328&style=flat-square
  [html.php]: https://img.shields.io/github/size/taufik-nurrohman/minify/x/html.php?branch=main&color=%234f5d95&label=html.php&labelColor=%231f2328&style=flat-square
  [js.php]: https://img.shields.io/github/size/taufik-nurrohman/minify/x/js.php?branch=main&color=%234f5d95&label=js.php&labelColor=%231f2328&style=flat-square
  [json.php]: https://img.shields.io/github/size/taufik-nurrohman/minify/x/json.php?branch=main&color=%234f5d95&label=json.php&labelColor=%231f2328&style=flat-square
  [php.php]: https://img.shields.io/github/size/taufik-nurrohman/minify/x/php.php?branch=main&color=%234f5d95&label=php.php&labelColor=%231f2328&style=flat-square
+ [svg.php]: https://img.shields.io/github/size/taufik-nurrohman/minify/x/svg.php?branch=main&color=%234f5d95&label=svg.php&labelColor=%231f2328&style=flat-square
  [xml.php]: https://img.shields.io/github/size/taufik-nurrohman/minify/x/xml.php?branch=main&color=%234f5d95&label=xml.php&labelColor=%231f2328&style=flat-square
 
 Motivation
@@ -59,6 +60,7 @@ use function x\minify\x\html as minify_html;
 use function x\minify\x\js as minify_js;
 use function x\minify\x\json as minify_json;
 use function x\minify\x\php as minify_php;
+use function x\minify\x\svg as minify_svg;
 use function x\minify\x\xml as minify_xml;
 
 require 'vendor/autoload.php';
@@ -78,6 +80,7 @@ use function x\minify\x\html as minify_html;
 use function x\minify\x\js as minify_js;
 use function x\minify\x\json as minify_json;
 use function x\minify\x\php as minify_php;
+use function x\minify\x\svg as minify_svg;
 use function x\minify\x\xml as minify_xml;
 
 require 'x.php';
@@ -167,6 +170,10 @@ function minify_json(...$v) {
 
 function minify_php(...$v) {
     return x\minify\x\php(...$v);
+}
+
+function minify_svg(...$v) {
+    return x\minify\x\svg(...$v);
 }
 
 function minify_xml(...$v) {
