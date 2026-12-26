@@ -147,37 +147,39 @@ You can use this method to shorten function names globally:
 ~~~ php
 <?php
 
+use x\minify\x;
+
 require 'x.php';
 
 // Or, if you are using Composer…
 // require 'vendor/autoload.php';
 
 function minify_css(...$v) {
-    return x\minify\x\css(...$v);
+    return x\css(...$v);
 }
 
 function minify_html(...$v) {
-    return x\minify\x\html(...$v);
+    return x\html(...$v);
 }
 
 function minify_js(...$v) {
-    return x\minify\x\js(...$v);
+    return x\js(...$v);
 }
 
 function minify_json(...$v) {
-    return x\minify\x\json(...$v);
+    return x\json(...$v);
 }
 
 function minify_php(...$v) {
-    return x\minify\x\php(...$v);
+    return x\php(...$v);
 }
 
 function minify_svg(...$v) {
-    return x\minify\x\svg(...$v);
+    return x\svg(...$v);
 }
 
 function minify_xml(...$v) {
-    return x\minify\x\xml(...$v);
+    return x\xml(...$v);
 }
 ~~~
 
