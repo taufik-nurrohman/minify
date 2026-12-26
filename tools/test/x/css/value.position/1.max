@@ -1,0 +1,30 @@
+asdf :top left ,
+asdf:top left {
+  asdf : bottom center ;
+  asdf : bottom left ;
+  asdf : bottom right ;
+  asdf : center center ;
+  asdf : top center ;
+  asdf : top left ;
+  asdf : top right ;
+}
+
+mask-position :top ,
+mask-position:top {
+  mask-position : bottom ;
+  mask-position : center ;
+  mask-position : left ;
+  mask-position : right ;
+  mask-position : top ;
+}
+
+mask-position :top left ,
+mask-position:top left {
+  mask-position : bottom center ;
+  mask-position : bottom left ;
+  mask-position : bottom right ;
+  mask-position : center center ;
+  mask-position : top center ;
+  mask-position : top left ;
+  mask-position : top right ;
+}

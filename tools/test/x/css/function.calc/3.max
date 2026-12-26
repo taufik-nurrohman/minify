@@ -1,6 +1,3 @@
-@asdf ( asdf : calc( asdf * 0.5 ) ) {
-  asdf : calc( asdf * 0.5 ) ;
-  asdf : calc( asdf + 0.5 ) ;
-  asdf : calc( asdf - 0.5 ) ;
-  asdf : calc( asdf / 0.5 ) ;
+asdf {
+  asdf : calc(( 100% + var( --asdf , 0px )) / 1 - var(--asdf , 0px )) ;
 }

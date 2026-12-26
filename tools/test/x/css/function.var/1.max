@@ -1,0 +1,4 @@
+asdf {
+  asdf : var( --asdf , rgb( 255 0 0 / 1 ) ) ;
+  asdf : var( --asdf , rgb( 255 0 0 / 1 )) ;
+}
