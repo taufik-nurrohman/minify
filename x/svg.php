@@ -41,39 +41,34 @@ namespace x\minify\x\svg {
             }
             if (1 === $v[0] && false !== \strpos($v[1], '=')) {
                 $t = xml\t($v[1]);
-                $s = '<' . $t[0];
-                foreach ($t[1] as $kk => $vv) {
-                    [$kk, $vv] = $vv;
-                    $s .= ' ' . $kk;
+                foreach ($t[1] as [$kk, &$vv]) {
                     if (null === $vv) {
                         continue;
                     }
-                    $s .= '=';
                     if ("" === $vv) {
                         continue;
                     }
                     $q = false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "";
-                    if ($kkk = a1[$kk = \strtolower($kk)] ?? 0) {
-                        if ("" !== ($vvv = \substr(k\style($kk . ':' . ($q ? \substr($vv, 1, -1) : $vv)), \strlen($kk) + 1))) {
-                            if (\is_string($kkk) && $kkk === \substr($vvv, $u = -\strlen($kkk))) {
-                                $vvv = \substr($vvv, 0, $u);
+                    if ($u = a1[$kk = \strtolower($kk)] ?? 0) {
+                        if ("" !== ($vvv = \substr(k\_style($kk . ':' . ($q ? \substr($vv, 1, -1) : $vv)), \strlen($kk) + 1))) {
+                            if (\is_string($u) && $u === \substr($vvv, $uu = -\strlen($u))) {
+                                $vvv = \substr($vvv, 0, $uu);
                             }
-                            $s .= $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
+                            $vv = $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
                             continue;
                         }
                     }
-                    if (\is_callable($f = __NAMESPACE__ . "\\k\\" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f($q ? \substr($vv, 1, -1) : $vv, $t[0]))) {
-                        $s .= $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
+                    if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f($q ? \substr($vv, 1, -1) : $vv, $t[0]))) {
+                        $vv = $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
                         continue;
                     }
-                    $s .= $vv;
                 }
-                $s .= ($t[2] ? '/' : "") . '>';
-                $a[$k][1] = $s;
+                $a[$k][1] = $t;
+                unset($vv);
                 continue;
             }
             if (3 === $v[0] && \is_array($x = xml\p2v($a, $k)) && 1 === $x[0]) {
-                $t = xml\t($x[1]);
+                $t = \is_array($x[1]) ? $x[1] : xml\t($x[1]);
                 if ('script' === $t[0]) {
                     $a[$k][1] = '<![CDATA[' . js(\substr($v[1], 9, -3)) . ']]>';
                 } else if ('style' === $t[0]) {
@@ -90,13 +85,16 @@ namespace x\minify\x\svg {
 
 namespace x\minify\x\svg\k {
     use x\minify\x\{function css};
-    function d(string $s, $n = 0) {
+    function _class(string $s) {
+        return \trim(\preg_replace('/\s+/', ' ', $s));
+    }
+    function _d(string $s, $n = 0) {
         return 'path' === $n ? \trim(\preg_replace('/\s+/', ' ', $s)) : $s;
     }
-    function media(string $s) {
-        return \substr(style('@x ' . $s . '{x:x}'), 3, -5);
+    function _media(string $s) {
+        return \substr(_style('@x ' . $s . '{x:x}'), 3, -5);
     }
-    function style(string $s) {
+    function _style(string $s) {
         return \substr(css('x{' . \htmlspecialchars_decode($s) . '}') ?? "", 2, -1);
     }
 }
