@@ -258,7 +258,7 @@ namespace x\minify\x\xml {
         $at = $k;
         return $r;
     }
-    function s(array $a, $bool = 0, $strict = 0, $void = 1) {
+    function s(array $a, $bool = 0, $quote = 0, $text = 1, $void = 1) {
         if (!$a) {
             return null;
         }
@@ -329,7 +329,7 @@ namespace x\minify\x\xml {
                             }
                         }
                     }
-                    $s .= ($t[2] ? ($strict && false === \strpos(c2, $s[-1]) ? ' ' : "") . '/' : "") . '>';
+                    $s .= ($t[2] ? ($quote && false !== \strpos($s, '=') && false === \strpos(c2, $s[-1]) ? ' ' : "") . '/' : "") . '>';
                     continue;
                 }
                 // <https://www.w3.org/TR/xml#NT-PI>
@@ -383,16 +383,16 @@ namespace x\minify\x\xml {
                 $s .= e($v);
                 continue;
             }
-            if (!$w && "" !== ($v = w($v, $w))) {
+            if ($text && "" !== ($v = w($v, $w))) {
                 if (' ' === $v) {
                     if (!($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' !== $x[1][0][0] || '/' !== $x[1][1]) && !($x = p2v($a, $k)) || \is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' === $x[1][0][0] || '/' === $x[1][1])) {
                         continue;
                     }
                 }
-                if (' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' === $x[1][0][0] || '/' === $x[1][1])))) {
+                if (!$w && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' === $x[1][0][0] || '/' === $x[1][1])))) {
                     $v = \substr($v, 0, -1);
                 }
-                if ("" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' !== $x[1][0][0] || '/' !== $x[1][1])))) {
+                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' !== $x[1][0][0] || '/' !== $x[1][1])))) {
                     $v = \substr($v, 1);
                 }
             }
