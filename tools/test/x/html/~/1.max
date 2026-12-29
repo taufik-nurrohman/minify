@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>   Minifier    Test   </title>
+
+    <!-- normal comment: should be removed -->
+
+    <!--[if IE]><p>conditional comment</p><![endif]-->
+
+    <!--! important comment -->
+    <!--!1234 important comment -->
+    <!--1234 @license important comment -->
+
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="icon shortcut" href="favicon.ico">
+    <link rel="
+
+shortcut
+
+icon
+
+" href="favicon.ico">
+    <link rel="stylesheet" type="text/css" media="all" href="style.css">
+    <link rel="preload" href="font.woff2" as="font" crossorigin="anonymous">
+
+    <style type="text/css">
+        /* css comment */
+        body  {  margin : 0 ;  }
+        .quote::before { content: "  two  spaces  <!-- not a comment -->  "; }
+    </style>
+</head>
+<body>
+    <nav role="navigation">
+        <ul>
+            <li><a href="/" target="_self">Home</a></li>
+            <li><a href="/search?q=a&amp;page=2">Search</a></li>
+            <li><a href=/unquoted/>Unquoted, trailing slash</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <h1>   Heading   with   extra   spaces   </h1>
+
+        <!-- inline whitespace must survive as one space -->
+        <p>This is <b>bold</b> <i>italic</i> and <span> padded </span> text.</p>
+        <p>No<span>space</span>here. Non-breaking:&nbsp;&nbsp;&nbsp;done.</p>
+        <p>Line one<br />
+           Line two, 1 &lt; 2 &gt; 0</p>
+
+        <table role="presentation">
+            <tr>
+                <td colspan="1" rowspan="1">Cell A</td>
+                <td colspan="2">Cell B</td>
+            </tr>
+        </table>
+
+        <form action="/submit" method="get" autocomplete="on"
+              enctype="application/x-www-form-urlencoded">
+            <input type="text" name="q" value="" autocapitalize="sentences" spellcheck="true">
+            <input type="text" name="s" value="  keep  these  spaces  ">
+            <input type="checkbox" name="c" checked="checked" disabled="disabled">
+            <textarea name="t" wrap="soft">
+    leading   spaces
+        and indentation
+            </textarea>
+            <select name="o">
+                <option value="1" selected="selected">One</option>
+                <option value="">Empty</option>
+            </select>
+            <button type="submit">Send</button>
+        </form>
+
+        <div contenteditable="true" translate="yes" draggable="true"
+             class="  foo    bar  " data-json='{"a": "x  y", "b": ">"}'
+             title="multi
+line title" aria-hidden="true">Editable</div>
+
+        <img src="a.png" alt="" loading="eager" decoding="auto">
+        <video preload="auto" controls="controls">
+            <track kind="subtitles" src="en.vtt" srclang="en">
+        </video>
+
+        <pre>
+  preformatted    text
+      <b>  nested bold  </b>
+
+  blank line above
+        </pre>
+
+        <svg viewBox="0 0 10 10" width="20" height="20">
+            <path d="M0 0 L10 10" />
+            <text x="0" y="5" xml:space="preserve">  a  b  </text>
+        </svg>
+    </main>
+
+    <script type="text/javascript">
+        // line comment: a minifier joining lines would break the code
+        var s = "</p>   <!-- not a comment -->" ;
+        var re = /\s{2,}[ \n\r\t]+/g ;
+        var t = `
+            template   literal
+        ` ;
+        console.log(s, re, t)
+    </script>
+
+    <script type="application/ld+json">
+        { "@context": "https://schema.org", "name": "Two  Spaces" }
+    </script>
+
+    <script type="text/template">
+        <div>   template   </div>
+    </script>
+</body>
+</html>

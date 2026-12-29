@@ -116,10 +116,11 @@ namespace x\minify\x\xml {
                     $e = $start = \min($i, $limit);
                     $m = \strlen($k) + 2;
                     while (false !== ($e = \strpos($s, '</' . $k, $e))) {
-                        $e += $m;
-                        if ('>' === ($s[$e += \strspn($s, " \f\n\r\t", $e)] ?? 0)) {
+                        $z = $e + $m;
+                        if ('>' === ($s[$z += \strspn($s, " \f\n\r\t\v", $z)] ?? 0)) {
                             break;
                         }
+                        $e += $m;
                     }
                     if (false === $e) {
                         $e = $limit;
@@ -258,7 +259,7 @@ namespace x\minify\x\xml {
         $at = $k;
         return $r;
     }
-    function s(array $a, $bool = 0, $quote = 0, $text = 1, $void = 2) {
+    function s(array $a, $flow = 0, $quote = 0, $text = 1, $void = 1) {
         if (!$a) {
             return null;
         }
@@ -271,10 +272,10 @@ namespace x\minify\x\xml {
                     if ('!' !== ($v[1][4] ?? 0) && false === \strpos($v[1], '@license') && false === \strpos($v[1], '@preserve')) {
                         continue;
                     }
-                    $c = '<!--' . \strtr(\substr($v[1], 5), ["\r\n" => "\n", "\r" => "\n"]);
+                    $c = '<!--' . \strtr(\substr($v[1], '!' === ($v[1][4] ?? 0) ? 5 : 4), ["\r\n" => "\n", "\r" => "\n"]);
                     if (false === \strpos($c, "\n")) {
                         $at = '-->' === \substr($c, -3);
-                        if ("" !== ($c = \trim(\substr($c, 5, $at ? -3 : null)))) {
+                        if ("" !== ($c = \trim(\substr($c, 4, $at ? -3 : null)))) {
                             $s .= '<!--' . $c . ($at ? '-->' : "");
                         }
                     } else {
@@ -286,13 +287,17 @@ namespace x\minify\x\xml {
                     $t = \is_array($v[1]) ? $v[1] : t($v[1]);
                     // <https://www.w3.org/TR/xml#NT-ETag>
                     if ('/' === $t[0][0]) {
+                        $w = 0;
+                        if ('-->' === \substr($s, -3)) {
+                            $s .= '<' . $t[0] . '>';
+                            continue;
+                        }
                         $m = \substr($t[0], 1);
                         $s .= '<' . $t[0];
-                        $w = 0;
                         if ($void) {
-                            if (\is_array($x = p2v($a, $k)) && 1 === $x[0] && '/' !== $x[1][1]) {
+                            if (\is_array($x = p2v($a, $k)) && 1 === $x[0] && (\is_array($x[1]) ? '/' !== $x[1][0][0] : '/' !== $x[1][1])) {
                                 // `<asdf asdf="asdf"></asdf>` → `<asdf asdf="asdf"/>`
-                                if ($m === ($o = \is_array($x[1]) ? $x[1] : t($x[1]))[0] && 0 === $o[2]) {
+                                if ($m === ($o = \is_array($x[1]) ? $x[1] : t($x[1]))[0] && !$o[2]) {
                                     $s = \substr($s, 0, -(\strlen($m) + 3)) . '/>';
                                     continue;
                                 }
@@ -321,11 +326,6 @@ namespace x\minify\x\xml {
                             $s .= ' ' . $kk;
                             if ($vv) {
                                 $s .= '=';
-                                if (\is_array($bool) && ($bool[$kk] ?? 0)) {
-                                    if ("" === v($vv) || $kk === v($vv)) {
-                                        continue;
-                                    }
-                                }
                                 $ss = "";
                                 foreach (a($vv) as $vvv) {
                                     $ss .= \is_array($vvv) ? $vvv[1] : ('&' === $vvv[0] && ';' === $vvv[-1] ? e($vvv) : $vvv);
@@ -347,11 +347,6 @@ namespace x\minify\x\xml {
                             $s .= ' ' . $kk;
                             if ($vv) {
                                 $s .= '=';
-                                if (\is_array($bool) && ($bool[$kk] ?? 0)) {
-                                    if ("" === v($vv) || $kk === v($vv)) {
-                                        continue;
-                                    }
-                                }
                                 $s .= $vv;
                             }
                         }
@@ -369,7 +364,7 @@ namespace x\minify\x\xml {
                                 continue;
                             }
                             if ('[' === $vv[0] && ']' === $vv[-1]) {
-                                if ("" !== ($vv = s(a(\substr($vv, 1, -1))))) {
+                                if ("" !== ($vv = s(a(\substr($vv, 1, -1)), $flow, $quote, $text, $void))) {
                                     $s .= '[' . $vv . ']';
                                 }
                                 continue;
@@ -390,14 +385,18 @@ namespace x\minify\x\xml {
             }
             if ($text && "" !== ($v = w($v, $w))) {
                 if (' ' === $v) {
-                    if (!($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (2 === $void || !$x[1][2]) : '/' !== $x[1][1] && (2 === $void || '/' !== $x[1][-2]))) && !($x = p2v($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))) {
+                    if ((
+                        !($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (!$flow || !$x[1][2]) : '/' !== $x[1][1] && (!$flow || '/' !== $x[1][-2])))
+                    ) && (
+                        !($x = p2v($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))
+                    )) {
                         continue;
                     }
                 }
                 if (!$w && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))))) {
                     $v = \substr($v, 0, -1);
                 }
-                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (2 === $void || !$x[1][2]) : '/' !== $x[1][1] && (2 === $void || '/' !== $x[1][-2])))))) {
+                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (!$flow || !$x[1][2]) : '/' !== $x[1][1] && (!$flow || '/' !== $x[1][-2])))))) {
                     $v = \substr($v, 1);
                 }
             }

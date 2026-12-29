@@ -13,7 +13,7 @@ asdf {
   asdf : calc( asdf% / asdf ) ;
 }
 
-/* We do not validate thing(s). It is your responsibility to ensure the validity of your code! */
+/* We do not validate thing(s). It is your responsibility to ensure the validity of your syntax! */
 asdf {
   asdf : calc ( asdf + asdf ) ;
   asdf : calc( asdf+asdf ) ;

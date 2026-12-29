@@ -98,7 +98,7 @@ namespace x\minify\x\php {
                         }
                         continue;
                     }
-                    $c = '/*' . \strtr(\substr($v[1], 3), ["\r\n" => "\n", "\r" => "\n"]);
+                    $c = '/*' . \strtr(\substr($v[1], false !== \strpos('!*', $v[1][2] ?? c1) ? 3 : 2), ["\r\n" => "\n", "\r" => "\n"]);
                     if (false === \strpos($c, "\n")) {
                         if ("" !== ($c = \trim(\substr($c, 2, -2)))) {
                             $s .= '/*' . $c . '*/';

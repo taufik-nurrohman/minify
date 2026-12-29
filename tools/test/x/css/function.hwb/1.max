@@ -10,7 +10,7 @@ asdf {
       none
       none
     ) ;
-  /* We do not validate thing(s). It is your responsibility to ensure the validity of your code! */
+  /* We do not validate thing(s). It is your responsibility to ensure the validity of your syntax! */
   asdf :
     hwb(
       60 ,
@@ -40,7 +40,7 @@ asdf {
       /
       50%
     ) ;
-  /* We do not validate thing(s). It is your responsibility to ensure the validity of your code! */
+  /* We do not validate thing(s). It is your responsibility to ensure the validity of your syntax! */
   asdf :
     hwb(
       60deg ,

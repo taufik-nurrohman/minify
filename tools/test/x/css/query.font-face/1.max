@@ -5,6 +5,6 @@
   src : url( "asdf://asdf" ) format( "asdf" ) tech( asdf ) ;
   src : url( "asdf://asdf" ) format( "svg" ) tech( variations ) ;
   src : url( "asdf://asdf" ) format( "woff-variations" ) ;
-  /* We do not validate thing(s). It is your responsibility to ensure the validity of your code! */
+  /* We do not validate thing(s). It is your responsibility to ensure the validity of your syntax! */
   src : url( "asdf://asdf" ) format( "woff" ) tech( "variations" ) ;
 }

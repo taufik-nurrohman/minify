@@ -269,7 +269,7 @@ namespace x\minify\x\js {
                         }
                         continue;
                     }
-                    $c = '/*' . \strtr(\substr($v[1], 3), ["\r\n" => "\n", "\r" => "\n"]);
+                    $c = '/*' . \strtr(\substr($v[1], false !== \strpos('!*', $v[1][2] ?? c1) ? 3 : 2), ["\r\n" => "\n", "\r" => "\n"]);
                     if (false === \strpos($c, "\n")) {
                         $at = '*/' === \substr($c, -2);
                         if ("" !== ($c = \trim(\substr($c, 2, $at ? -2 : null)))) {
@@ -318,7 +318,7 @@ namespace x\minify\x\js {
             }
             // `;}` → `}`
             if (';' === $v) {
-                if (\is_string($p = n2t($a, $k)) && false !== \strpos('}', $p[0])) {
+                if (!($p = n2t($a, $k)) || \is_string($p) && false !== \strpos('}', $p[0])) {
                     continue;
                 }
             }

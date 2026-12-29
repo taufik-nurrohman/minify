@@ -88,8 +88,8 @@ namespace x\minify\x\svg\k {
     function _class(string $s) {
         return \trim(\preg_replace('/\s+/', ' ', $s));
     }
-    function _d(string $s, $n = 0) {
-        return 'path' === $n ? \trim(\preg_replace('/\s+/', ' ', $s)) : $s;
+    function _d(string $s, $t = 0) {
+        return 'path' === $t ? \trim(\preg_replace('/\s+/', ' ', $s)) : $s;
     }
     function _media(string $s) {
         return \substr(_style('@x ' . $s . '{x:x}'), 3, -5);

@@ -1,1 +1,1 @@
-function asdf(asdf,...asdf){return asdf}asdf(1,2,3,'asdf');
+function asdf(asdf,...asdf){return asdf}asdf(1,2,3,'asdf')

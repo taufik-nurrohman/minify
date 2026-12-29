@@ -1,0 +1,21 @@
+<pre
+
+  style = "
+
+    color : rgb( 255 0 0 / 1 ) ;
+
+    font-weight : normal ;
+
+  "
+
+><code>asdf {
+  asdf:<mark> asdf</mark>;
+  asdf: <mark
+
+    role = "presentation"
+
+  >asdf</mark
+
+  >;
+}
+</code></pre>

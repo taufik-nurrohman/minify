@@ -473,7 +473,7 @@ namespace x\minify\x\css {
                         continue;
                     }
                     $btw = $o === \strlen($s);
-                    $c = '/*' . \strtr(\substr($v[1], 3), ["\r\n" => "\n", "\r" => "\n"]);
+                    $c = '/*' . \strtr(\substr($v[1], false !== \strpos('!*', $v[1][2] ?? c1) ? 3 : 2), ["\r\n" => "\n", "\r" => "\n"]);
                     if (false === \strpos($c, "\n")) {
                         $at = '*/' === \substr($c, -2);
                         if ("" !== ($c = \trim(\substr($c, 2, $at ? -2 : null)))) {
