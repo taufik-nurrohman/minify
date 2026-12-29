@@ -17,6 +17,8 @@
     <unused:info author="tester">Editor metadata</unused:info>
   </metadata>
 
+  <metadata id="never-used" />
+
   <style media="screen and ( min-width : 0px ) and ( max-width : 100px )" type="text/css"><![CDATA[
     /* CSS comment */
     :root { --accent: #ff0000; }

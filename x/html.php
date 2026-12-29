@@ -15,7 +15,7 @@ namespace x\minify\x {
 }
 
 namespace x\minify\x\html {
-    use x\minify\x\{function css, function js, function svg, xml};
+    use x\minify\x\{function css, function js, function json, function svg, xml};
     // <https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#space-separated-tokens>
     const a1 = [
         'accesskey' => 2, 'aria-controls' => 1, 'aria-describedby' => 1, 'aria-details' => 1, 'aria-flowto' => 1,
@@ -86,92 +86,88 @@ namespace x\minify\x\html {
     // <https://html.spec.whatwg.org/multipage/embedded-content-other.html#svg-0>
     // <https://html.spec.whatwg.org/multipage/syntax.html#escapable-raw-text-elements>
     // <https://html.spec.whatwg.org/multipage/syntax.html#raw-text-elements>
-    const t3 = ['pre' => 1, 'script' => 1, 'style' => 1, 'svg' => 1, 'textarea' => 1];
+    const t3 = ['pre' => 1, 'script' => 1, 'style' => 1, 'svg' => 1, 'textarea' => 1, 'title' => 1];
     // These span-level element(s) may wrap around a portion of the text that includes white-space(s) at the start
     // and/or end of the chosen text. If either of these white-space(s) is present, do not remove it!
     const t4 = ['code' => 1, 'del' => 1, 'ins' => 1, 'kbd' => 1, 'mark' => 1, 'q' => 1, 'span' => 1, 'u' => 1];
     const x1a = "\x1a";
     function a(string $s) {
-        $a = xml\a($s, t3);
-        foreach ($a as $k => $v) {
-            if (!\is_array($v)) {
-                continue;
-            }
-            if (1 === $v[0]) {
-                $t = xml\t($v[1]);
-                if (isset(t2[$t[0] = \strtolower($t[0])])) {
-                    $t[2] = 2;
-                }
-                if ($t[1]) {
-                    foreach ($t[1] as $i => [&$kk, &$vv]) {
-                        $kk = \strtolower($kk);
-                        if (null === $vv && !isset(a2[$kk])) {
-                            continue;
-                        }
-                        $vv = (string) $vv;
-                        if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
-                            $vv = \substr($vv, 1, -1);
-                        }
-                        if (!\is_array($u = a3[$kk] ?? 0) && $u && \in_array($vv, ["", $kk], true) || ($u = $u[$t[0]] ?? 0) && \in_array($vv, ["", $kk], true)) {
-                            $vv = null;
-                            continue;
-                        }
-                        if (!\is_array($u = a2[$kk] ?? 0) && (\is_array($u) ? \in_array($vv, $u, true) : $vv === $u) || ($u = $u[$t[0]] ?? 0) && (\is_array($u) ? \in_array($vv, $u, true) : $vv === $u)) {
-                            unset($t[1][$i]);
-                            continue;
-                        }
-                        if (!\is_array($u = a1[$kk] ?? 0) && $u || ($u = $u[$t[0]] ?? 0)) {
-                            $vv = \trim(xml\w($vv));
-                            if (2 === $u) {
-                                $vv = \explode(' ', $vv);
-                                $vv = \array_unique($vv);
-                                \sort($vv);
-                                $vv = \implode(' ', $vv);
-                            }
-                            if (\is_array($u = a4[$vv] ?? 0) && \array_key_exists($kk, $u)) {
-                                $vv = $u[$kk];
-                            }
-                            $vv = "" !== $vv ? $q . $vv . $q : null;
-                            continue;
-                        }
-                        if (\is_array($u = a4[$vv] ?? 0) && \array_key_exists($kk, $u)) {
-                            $vv = $u[$kk];
-                            $vv = "" !== $vv ? $q . $vv . $q : null;
-                            continue;
-                        }
-                        // <https://html.spec.whatwg.org/multipage/webappapis.html#events>
-                        if (0 === \strpos($kk, 'on')) {
-                            if ("" === ($vvv = js(\htmlspecialchars_decode($vv)))) {
-                                unset($t[1][$i]);
-                                continue;
-                            }
-                            $vv = $q . e($vvv, $q) . $q;
-                            continue;
-                        }
-                        if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_'))) {
-                            if ("" === ($vvv = $f(\htmlspecialchars_decode($vv), $t[0]))) {
-                                unset($t[1][$i]);
-                                continue;
-                            }
-                            $vv = $q . e($vvv, $q) . $q;
-                            continue;
-                        }
-                        $vv = "" !== $vv ? $q . $vv . $q : null;
-                    }
-                    unset($kk, $vv);
-                }
-                $a[$k][1] = $t;
-                continue;
-            }
-        }
-        return $a;
+        return xml\a($s, t3);
     }
-    function s(array $a, $flow = 1, $quote = 1, $text = 1, $void = 0) {
+    function s(array $a, $text = 1) {
         if (!$a) {
             return null;
         }
+        foreach ($a as $k => $v) {
+            if (!\is_array($v) || 1 !== $v[0]) {
+                continue;
+            }
+            $t = xml\t($v[1]);
+            if (isset(t2[$t[0] = \strtolower($t[0])])) {
+                $t[2] = 2;
+            }
+            if ($t[1]) {
+                foreach ($t[1] as $i => [&$kk, &$vv]) {
+                    $kk = \strtolower($kk);
+                    if (null === $vv && !isset(a2[$kk])) {
+                        continue;
+                    }
+                    $vv = (string) $vv;
+                    if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
+                        $vv = \substr($vv, 1, -1);
+                    }
+                    if (!\is_array($u = a3[$kk] ?? 0) && $u && \in_array($vv, ["", $kk], true) || ($u = $u[$t[0]] ?? 0) && \in_array($vv, ["", $kk], true)) {
+                        $vv = null;
+                        continue;
+                    }
+                    if (!\is_array($u = a2[$kk] ?? 0) && (\is_array($u) ? \in_array($vv, $u, true) : $vv === $u) || ($u = $u[$t[0]] ?? 0) && (\is_array($u) ? \in_array($vv, $u, true) : $vv === $u)) {
+                        unset($t[1][$i]);
+                        continue;
+                    }
+                    if (!\is_array($u = a1[$kk] ?? 0) && $u || ($u = $u[$t[0]] ?? 0)) {
+                        $vv = \trim(xml\w($vv));
+                        if (2 === $u) {
+                            $vv = \explode(' ', $vv);
+                            $vv = \array_unique($vv);
+                            \sort($vv);
+                            $vv = \implode(' ', $vv);
+                        }
+                        if (\is_array($u = a4[$vv] ?? 0) && \array_key_exists($kk, $u)) {
+                            $vv = $u[$kk];
+                        }
+                        $vv = "" !== $vv ? $q . $vv . $q : null;
+                        continue;
+                    }
+                    if (\is_array($u = a4[$vv] ?? 0) && \array_key_exists($kk, $u)) {
+                        $vv = $u[$kk];
+                        $vv = "" !== $vv ? $q . $vv . $q : null;
+                        continue;
+                    }
+                    // <https://html.spec.whatwg.org/multipage/webappapis.html#events>
+                    if (0 === \strpos($kk, 'on')) {
+                        if ("" === ($vvv = js(\htmlspecialchars_decode($vv)))) {
+                            unset($t[1][$i]);
+                            continue;
+                        }
+                        $vv = xml\v($vvv, $q);
+                        continue;
+                    }
+                    if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_'))) {
+                        if ("" === ($vvv = $f(\htmlspecialchars_decode($vv), $t[0]))) {
+                            unset($t[1][$i]);
+                            continue;
+                        }
+                        $vv = xml\v($vvv, $q);
+                        continue;
+                    }
+                    $vv = "" !== $vv ? $q . $vv . $q : null;
+                }
+                unset($kk, $vv);
+            }
+            $a[$k][1] = $t;
+        }
         if (!$text) {
-            return $a;
+            return xml\s($a, 1, 1, $text, 0);
         }
         $r = [];
         foreach ($a as $k => $v) {
@@ -179,13 +175,30 @@ namespace x\minify\x\html {
                 if (-1 === $v[0] && \is_array($p2v = xml\p2v($a, $k)) && 1 === $p2v[0]) {
                     $t = $p2v[1];
                     if ('pre' === $t[0]) {
-                        $v[1] = xml\s(a($v[1]), $flow, $quote, 0, $void);
+                        $v[1] = s(a($v[1]), 0);
                     } else if ('script' === $t[0]) {
-                        $v[1] = js(\htmlspecialchars_decode($v[1]));
+                        $json = 0;
+                        if ($t[1]) {
+                            foreach ($t[1] as [$kk, $vv]) {
+                                if ('type' === $kk) {
+                                    if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
+                                        $vv = \substr($vv, 1, -1);
+                                    }
+                                    if ('importmap' === $vv || 'speculationrules' === $vv || 'json' === \substr($vv, -4)) {
+                                        $json = 1;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        $v[1] = \htmlspecialchars_decode($v[1]);
+                        $v[1] = $json ? json($v[1]) : js($v[1]);
                     } else if ('style' === $t[0]) {
                         $v[1] = css(\htmlspecialchars_decode($v[1]));
                     } else if ('svg' === $t[0]) {
                         $v[1] = svg($v[1]);
+                    } else if ('title' === $t[0]) {
+                        $v[1] = s(a($v[1]), 1);
                     }
                     $r[] = $v;
                     continue;
@@ -254,16 +267,7 @@ namespace x\minify\x\html {
             }
             $r[] = $v;
         }
-        return \strtr(xml\s($r, $flow, $quote, $text, $void), [x1a => ""]);
-    }
-    function e(string $s, string $q) {
-        $s = \strtr($s, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;']);
-        if ('"' === $q) {
-            $s = \strtr($s, ['"' => '&#34;']);
-        } else if ("'" === $q) {
-            $s = \strtr($s, ["'" => '&#39;']);
-        }
-        return $s;
+        return \strtr(xml\s($r, 1, 1, $text, 0), [x1a => ""]);
     }
 }
 

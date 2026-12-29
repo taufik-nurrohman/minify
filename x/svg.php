@@ -48,7 +48,9 @@ namespace x\minify\x\svg {
         'svg' => ['x' => '0', 'y' => '0', 'width' => '100%', 'height' => '100%', 'preserveAspectRatio' => 'xMidYMid meet'],
     ];
     function a(string $s) {
-        $a = xml\a($s, ['metadata' => 1]);
+        return xml\a($s, ['metadata' => 1]);
+    }
+    function s(array $a) {
         foreach ($a as $k => $v) {
             if (!\is_array($v)) {
                 continue;
@@ -64,13 +66,14 @@ namespace x\minify\x\svg {
                         if ("" === $vv) {
                             continue;
                         }
+                        $vv = (string) $vv;
                         if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
                             $vv = \substr($vv, 1, -1);
                         }
                         if ($u = a2[$t[0]][$kk] ?? 0) {
                             if ($vv === a2[$t[0]][$kk]) {
-                            echo json_encode([$t[0],$kk]);
-                            echo '<br/>';
+                                unset($t[1][$i]);
+                                continue;
                             }
                         }
                         if ($u = a1[$kk] ?? 0) {
@@ -81,19 +84,18 @@ namespace x\minify\x\svg {
                             if (\is_string($u) && $u === \substr($vvv, $uu = -\strlen($u))) {
                                 $vvv = \substr($vvv, 0, $uu);
                             }
-                            $vv = $q . e($vvv, $q) . $q;
+                            $vv = xml\v($vvv, $q);
                             continue;
                         }
                         if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f(\htmlspecialchars_decode($vv), $t[0]))) {
-                            $vv = $q . e($vvv, $q) . $q;
+                            $vv = xml\v($vvv, $q);
                             continue;
                         }
                         $vv = "" !== $vv ? $q . $vv . $q : null;
                     }
-                    $a[$k][1] = $t;
                     unset($kk, $vv);
-                    continue;
                 }
+                $a[$k][1] = $t;
             }
             if (3 === $v[0] && \is_array($x = xml\p2v($a, $k)) && 1 === $x[0]) {
                 $t = \is_array($x[1]) ? $x[1] : xml\t($x[1]);
@@ -104,19 +106,22 @@ namespace x\minify\x\svg {
                 }
             }
         }
-        return $a;
-    }
-    function e(string $s, string $q) {
-        $s = \strtr($s, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;']);
-        if ('"' === $q) {
-            $s = \strtr($s, ['"' => '&#34;']);
-        } else if ("'" === $q) {
-            $s = \strtr($s, ["'" => '&#39;']);
+        $r = [];
+        foreach ($a as $k => $v) {
+            if (1 === $v[0]) {
+                // Remove `<metadata/>`
+                if ('metadata' === $v[1][0] && $v[1][2]) {
+                    continue;
+                }
+                // Remove `<metadata>…</metadata>`
+                if ('/metadata' === $v[1][0] && $r && -1 === ($r[$z = \array_key_last($r)])[0]) {
+                    \array_splice($r, -2); // Remove `[-1, '…']` and `[1, ['metadata', […], 0]`
+                    continue; // Skip `[1, ['/metadata', []], 0]`
+                }
+            }
+            $r[] = $v;
         }
-        return $s;
-    }
-    function s(array $a, $bool = 0, $strict = 0, $void = 1) {
-        return xml\s($a, $bool, $strict, $void);
+        return xml\s($r);
     }
 }
 

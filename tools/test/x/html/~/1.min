@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Minifier Test</title><!--[if IE]><p>conditional comment</p><![endif]--><!--important comment--><!--1234 important comment--><!--1234 @license important comment--><link rel="icon" href="favicon.ico"><link rel="icon" href="favicon.ico"><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="style.css"><link rel="preload" href="font.woff2" as="font" crossorigin><style>body{margin:0}.quote::before{content:"  two  spaces  <!-- not a comment -->  "}</style></head><body><nav role="navigation"><ul><li><a href="/" target="_self">Home</a></li><li><a href="/search?q=a&amp;page=2">Search</a></li><li><a href=/unquoted/>Unquoted, trailing slash</a></li></ul></nav><main><h1>Heading with extra spaces</h1><p>This is <b>bold</b> <i>italic</i> and <span> padded </span> text.</p><p>No<span>space</span>here. Non-breaking:&#xa0;&#xa0;&#xa0;done.</p><p>Line one<br>Line two, 1 &lt; 2 &gt; 0</p><table role="none"><tr><td>Cell A</td><td colspan="2">Cell B</td></tr></table><form action="/submit"><input type="text" name="q" value autocapitalize="on" spellcheck> <input type="text" name="s" value="  keep  these  spaces  "> <input type="checkbox" name="c" checked disabled> <textarea name="t">
+    leading   spaces
+        and indentation
+            </textarea> <select name="o"><option value="1" selected>One</option><option value>Empty</option></select> <button type="submit">Send</button></form><div contenteditable translate draggable="true" class="bar foo" data-json='{"a": "x  y", "b": ">"}' title="multi
+line title" aria-hidden="true">Editable</div><img src="a.png" alt> <video preload controls><track src="en.vtt" srclang="en"></video><pre>
+  preformatted    text
+      <b>  nested bold  </b>
+
+  blank line above
+        </pre><svg viewbox="0 0 10 10" width="20" height="20"><path d="M0 0 L10 10"/><text x="0" y="5" xml:space="preserve">  a  b  </text></svg></main><script>var s="</p>   <!-- not a comment -->";var re=/\s{2,}[ \n\r\t]+/g;var t=`
+            template   literal
+        `;console.log(s,re,t)</script><script type="application/ld+json">{"@context":"https://schema.org","name":"Two  Spaces"}</script><script type="text/template"><div>template</div></script></body></html>

@@ -112,7 +112,7 @@ namespace x\minify\x\xml {
                 }
                 $r[] = [1, $c = \substr($s, $i, $at - $i)];
                 $i = $at;
-                if ($raw && '/' !== $c[1] && isset($raw[$k = \substr($c, 1, \strcspn($c, " \f\n\r\t\v>", 1))])) {
+                if ($raw && $c && '/' !== $c[1] && '/' !== $c[-2] && isset($raw[$k = \substr($c, 1, \strcspn($c, " \f\n\r\t\v>", 1))])) {
                     $e = $start = \min($i, $limit);
                     $m = \strlen($k) + 2;
                     while (false !== ($e = \strpos($s, '</' . $k, $e))) {
@@ -286,7 +286,7 @@ namespace x\minify\x\xml {
                 if (1 === $v[0]) {
                     $t = \is_array($v[1]) ? $v[1] : t($v[1]);
                     // <https://www.w3.org/TR/xml#NT-ETag>
-                    if ('/' === $t[0][0]) {
+                    if ('/' === ($t[0][0] ?? 0)) {
                         $w = 0;
                         if ('-->' === \substr($s, -3)) {
                             $s .= '<' . $t[0] . '>';
@@ -318,19 +318,23 @@ namespace x\minify\x\xml {
                                 continue;
                             }
                             $exist[$kk] = 1;
+                            $vv = (string) $vv;
+                            if ($q = $vv && false !== \strpos(c2, $vv[0]) ? $vv[0] : "") {
+                                $vv = \substr($vv, 1, -1);
+                            }
                             // <https://www.w3.org/TR/SVG2/text.html#TextLayoutPreMultiline>
                             // <https://www.w3.org/TR/xml#sec-white-space>
                             if ('white-space' === $kk || 'xml:space' === $kk) {
-                                $w = [$kk, $vv ? v($vv) : 0];
+                                $w = [$kk, $vv];
                             }
                             $s .= ' ' . $kk;
-                            if ($vv) {
+                            if ("" !== $vv) {
                                 $s .= '=';
                                 $ss = "";
                                 foreach (a($vv) as $vvv) {
                                     $ss .= \is_array($vvv) ? $vvv[1] : ('&' === $vvv[0] && ';' === $vvv[-1] ? e($vvv) : $vvv);
                                 }
-                                $s .= $ss;
+                                $s .= $q . $ss . $q;
                             }
                         }
                     }
@@ -453,11 +457,14 @@ namespace x\minify\x\xml {
         }
         return $r;
     }
-    function v(string $s) {
-        if (\strlen($s) > 1 && ("'" === $s[0] && "'" === $s[-1] || '"' === $s[0] && '"' === $s[-1])) {
-            return \substr($s, 1, -1);
+    function v(string $s, string $q) {
+        $s = \strtr($s, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;']);
+        if ('"' === $q) {
+            $s = \strtr($s, ['"' => '&#34;']);
+        } else if ("'" === $q) {
+            $s = \strtr($s, ["'" => '&#39;']);
         }
-        return $s;
+        return $q . $s . $q;
     }
     function w(string $s, $w = 0) {
         // <https://www.w3.org/TR/xml#sec-white-space>

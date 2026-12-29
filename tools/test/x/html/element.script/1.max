@@ -16,6 +16,22 @@
 
 <script
 
+  type = "importmap"
+
+>
+
+{
+    "imports": {
+        "asdf": "asdf://asdf/asdf.asdf"
+    }
+}
+
+</script
+
+>
+
+<script
+
   type = "module"
 
 >
