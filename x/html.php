@@ -40,7 +40,7 @@ namespace x\minify\x\html {
         'media' => ['link' => ["", 'all'], 'style' => ["", 'all']], 'method' => ['form' => ["", 'get']], 'name' => "",
         'rel' => "", 'rowspan' => ['td' => ["", '1'], 'th' => ["", '1']], 'shape' => ['area' => ["", 'rect']],
         'span' => ['col' => '1', 'colgroup' => '1'], 'style' => "", 'tabindex' => "",
-        'type' => ['button' => "", 'link' => ["", 'text/css'], 'script' => ["", 'text/javascript'], 'style' => ["", 'text/css']],
+        'type' => ['button' => "", 'link' => ["", 'text/css'], 'script' => ["", 'application/ecmascript', 'application/javascript', 'text/ecmascript', 'text/javascript'], 'style' => ["", 'text/css']],
         'wrap' => ['textarea' => ["", 'soft']]
     ];
     // <https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attributes>

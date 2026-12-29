@@ -45,7 +45,9 @@ namespace x\minify\x\svg {
         'pattern' => ['x' => '0', 'y' => '0', 'patternUnits' => 'objectBoundingBox', 'patternContentUnits' => 'userSpaceOnUse'],
         'radialGradient' => ['cx' => '50%', 'cy' => '50%', 'r' => '50%', 'fr' => '0%', 'gradientUnits' => 'objectBoundingBox', 'spreadMethod' => 'pad'],
         'rect' => ['x' => '0', 'y' => '0'],
-        'svg' => ['x' => '0', 'y' => '0', 'width' => '100%', 'height' => '100%', 'preserveAspectRatio' => 'xMidYMid meet'],
+        'script' => ['type' => ["", 'application/ecmascript', 'application/javascript', 'text/ecmascript', 'text/javascript']],
+        'style' => ['type' => ["", 'text/css']],
+        'svg' => ['x' => '0', 'y' => '0', 'width' => '100%', 'height' => '100%', 'preserveAspectRatio' => 'xMidYMid meet']
     ];
     function a(string $s) {
         return xml\a($s, ['metadata' => 1]);
@@ -70,13 +72,13 @@ namespace x\minify\x\svg {
                         if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
                             $vv = \substr($vv, 1, -1);
                         }
-                        if ($u = a2[$t[0]][$kk] ?? 0) {
-                            if ($vv === a2[$t[0]][$kk]) {
+                        if ($u = (a2[$t[0]][$kk] ?? 0)) {
+                            if (\is_array($u) && \in_array($vv, $u, true) || $vv === $u) {
                                 unset($t[1][$i]);
                                 continue;
                             }
                         }
-                        if ($u = a1[$kk] ?? 0) {
+                        if ($u = (a1[$kk] ?? 0)) {
                             if ("" === ($vvv = \substr(k\_style($kk . ':' . \htmlspecialchars_decode($vv)), \strlen($kk) + 1))) {
                                 unset($t[1][$i]);
                                 continue;
