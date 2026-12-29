@@ -182,7 +182,7 @@ namespace x\minify\x\html {
                 if (-1 === $v[0] && \is_array($p2v = xml\p2v($a, $k)) && 1 === $p2v[0]) {
                     $t = $p2v[1];
                     if ('pre' === $t[0]) {
-                        $v[1] = \strtr(xml\s(a($v[1]), $flow, $quote, 0, $void), ["\x1a" => ""]);
+                        $v[1] = xml\s(a($v[1]), $flow, $quote, 0, $void);
                     } else if ('script' === $t[0]) {
                         $v[1] = js(\htmlspecialchars_decode($v[1]));
                     } else if ('style' === $t[0]) {
@@ -233,7 +233,7 @@ namespace x\minify\x\html {
                     }
                 }
             }
-            if (\is_string($v)) {
+            if ($text && \is_string($v)) {
                 if ($n2t = xml\n2t($a, $k)) {
                     if (1 === $n2t[0] && (isset(t1[$o = \trim(\strtolower($n2t[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
                         $v = \rtrim($v);
