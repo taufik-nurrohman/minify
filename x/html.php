@@ -16,7 +16,7 @@ namespace x\minify\x {
 
 namespace x\minify\x\html {
     use x\minify\x\{function css, function js, function svg, xml};
-    // Space-separated value(s)
+    // <https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#space-separated-tokens>
     const a1 = [
         'accesskey' => 2, 'aria-controls' => 1, 'aria-describedby' => 1, 'aria-details' => 1, 'aria-flowto' => 1,
         'aria-labelledby' => 1, 'aria-owns' => 1, 'aria-relevant' => 2, 'autocomplete' => 1,
@@ -25,8 +25,11 @@ namespace x\minify\x\html {
         'rel' => ['a' => 2, 'area' => 2, 'link' => 2, 'form' => 2], 'role' => 1, 'sandbox' => ['iframe' => 2],
         'sizes' => ['link' => 1]
     ];
-    // Safe to remove if value is any
-    // TODO: Add reason why `type=submit` on `button` and `input`, `type=text` on `input`, and `value=""` is kept
+    // This is a list of attribute(s) and their value(s) that are safe to remove entirely. It is safe to remove the
+    // `type=text` attribute from an `input` element. However, it is common CSS practice to target `input[type=text]`
+    // specifically to prevent a style from spilling over to `input[type=checkbox]` and `input[type=radio]` element(s).
+    // Thus, it is better to keep it to avoid any potential CSS issue(s). The `type=submit` attribute on a `button` or
+    // `input` element is also safe to remove. However, the attribute will be kept here for the same reason.
     const a2 = [
         'accesskey' => "", 'action' => "", 'autocomplete' => ['form' => ["", 'on']], 'class' => "",
         'colspan' => ['td' => ["", '1'], 'th' => ["", '1']], 'decoding' => ['img' => ["", 'auto']], 'dir' => "",
@@ -56,7 +59,7 @@ namespace x\minify\x\html {
         'shadowrootcustomelementregistry' => ['template' => 1], 'shadowrootdelegatesfocus' => ['template' => 1],
         'shadowrootserializable' => ['template' => 1]
     ];
-    // List of value that can be shortened
+    // These value(s) can be shortened or removed, but the element must have the attribute to hold the default value.
     const a4 = [
         'anonymous' => ['crossorigin' => ""], 'auto' => ['popover' => "", 'preload' => ""],
         'icon shortcut' => ['rel' => 'icon'], 'none' => ['autocapitalize' => 'off'], 'on' => ['autocorrect' => ""],
@@ -64,7 +67,6 @@ namespace x\minify\x\html {
         'true' => ['contenteditable' => "", 'spellcheck' => "", 'writingsuggestions' => ""],
         'yes' => ['translate' => ""]
     ];
-    const a99 = ['border' => 'px', 'height' => 'px', 'width' => 'px'];
     const t1 = [
         'address' => 1, 'article' => 1, 'aside' => 1, 'blockquote' => 1, 'body' => 1, 'caption' => 1, 'center' => 1,
         'colgroup' => 1, 'dd' => 1, 'details' => 1, 'dialog' => 1, 'dir' => 1, 'div' => 1, 'dl' => 1, 'dt' => 1,
@@ -85,6 +87,10 @@ namespace x\minify\x\html {
     // <https://html.spec.whatwg.org/multipage/syntax.html#escapable-raw-text-elements>
     // <https://html.spec.whatwg.org/multipage/syntax.html#raw-text-elements>
     const t3 = ['pre' => 1, 'script' => 1, 'style' => 1, 'svg' => 1, 'textarea' => 1];
+    // These span-level element(s) may wrap around a portion of the text that includes white-space(s) at the start
+    // and/or end of the chosen text. If either of these white-space(s) is present, do not remove it!
+    const t4 = ['code' => 1, 'del' => 1, 'ins' => 1, 'kbd' => 1, 'mark' => 1, 'q' => 1, 'span' => 1, 'u' => 1];
+    const x1a = "\x1a";
     function a(string $s) {
         $a = xml\a($s, t3);
         foreach ($a as $k => $v) {
@@ -132,15 +138,6 @@ namespace x\minify\x\html {
                             $vv = $u[$kk];
                             $vv = "" !== $vv ? $q . $vv . $q : null;
                             continue;
-                        }
-                        if ($u = a99[$kk] ?? 0) {
-                            if ("" !== ($vvv = \trim($vv))) {
-                                if (\is_string($u) && $u === \substr($vvv, $uu = -\strlen($u))) {
-                                    $vvv = \substr($vvv, 0, $uu);
-                                }
-                                $vv = $q . e($vvv, $q) . $q;
-                                continue;
-                            }
                         }
                         // <https://html.spec.whatwg.org/multipage/webappapis.html#events>
                         if (0 === \strpos($kk, 'on')) {
@@ -211,8 +208,7 @@ namespace x\minify\x\html {
                             }
                         }
                         if (!$keep) {
-                            \array_pop($r); // Remove `[-1, ""]`
-                            \array_pop($r); // Remove `[1, ['script', […], 0]`
+                            \array_splice($r, -2); // Remove `[-1, ""]` and `[1, ['script', […], 0]`
                             continue; // Skip `[1, ['/script', []], 0]`
                         }
                     }
@@ -226,8 +222,7 @@ namespace x\minify\x\html {
                             }
                         }
                         if (!$keep) {
-                            \array_pop($r); // Remove `[-1, ""]`
-                            \array_pop($r); // Remove `[1, ['style', […], 0]`
+                            \array_splice($r, -2); // Remove `[-1, ""]` and `[1, ['style', […], 0]`
                             continue; // Skip `[1, ['/style', []], 0]`
                         }
                     }
@@ -235,17 +230,23 @@ namespace x\minify\x\html {
             }
             if ($text && \is_string($v)) {
                 if ($n2t = xml\n2t($a, $k)) {
+                    if ($v && false !== \strpos(xml\c1, $v[-1]) && 1 === $n2t[0] && '/' === $n2t[1][0][0] && isset(t4[$o = \strtolower(\substr($n2t[1][0], 1))])) {
+                        $v .= x1a;
+                    }
                     if (1 === $n2t[0] && (isset(t1[$o = \trim(\strtolower($n2t[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
                         $v = \rtrim($v);
                     }
                 }
                 if ($p2v = xml\p2v($a, $k)) {
+                    if ($v && \strspn($v, xml\c1) && 1 === $p2v[0] && isset(t4[$o = \strtolower($p2v[1][0])])) {
+                        $v = x1a . $v;
+                    }
                     if (1 === $p2v[0] && (isset(t1[$o = \trim(\strtolower($p2v[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
                         $v = \ltrim($v);
                     }
                 }
                 if ("" === \trim($v) && $n2t && 1 === $n2t[0] && '/' !== $n2t[1][0][0] && !$n2t[1][2] && $p2v && 1 === $p2v[0] && '/' === $p2v[1][0][0]) {
-                    $r[] = "\x1a";
+                    $r[] = x1a;
                     if (\is_array($n2t = $a[$k + 1] ?? 0) && 0 === $n2t[0] && '!' !== ($n2t[1][4] ?? 0) && false === \strpos($n2t[1], '@license') && false === \strpos($n2t[1], '@preserve') && '<![endif]-->' !== \substr($n2t[1], -12)) {
                         continue;
                     }
@@ -253,7 +254,7 @@ namespace x\minify\x\html {
             }
             $r[] = $v;
         }
-        return \strtr(xml\s($r, $flow, $quote, $text, $void), ["\x1a" => ""]);
+        return \strtr(xml\s($r, $flow, $quote, $text, $void), [x1a => ""]);
     }
     function e(string $s, string $q) {
         $s = \strtr($s, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;']);

@@ -9,12 +9,12 @@
   "
 
 ><code>asdf {
-  asdf:<mark> asdf</mark>;
-  asdf: <mark
+  asdf:<span> asdf</span>;
+  asdf: <span
 
     role = "presentation"
 
-  >asdf</mark
+  >asdf</span
 
   >;
 }

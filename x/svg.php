@@ -33,39 +33,67 @@ namespace x\minify\x\svg {
         'transform' => 1, 'transform-origin' => 1, 'vector-effect' => 1, 'visibility' => 1, 'width' => 'px',
         'word-spacing' => 'px', 'x' => 'px', 'x1' => 'px', 'x2' => 'px', 'y' => 'px', 'y1' => 'px', 'y2' => 'px'
     ];
+    const a2 = [
+        'circle' => ['cx' => '0', 'cy' => '0'],
+        'clipPath' => ['clipPathUnits' => 'userSpaceOnUse'],
+        'ellipse' => ['cx' => '0', 'cy' => '0'],
+        'filter' => ['x' => '-10%', 'y' => '-10%', 'width' => '120%', 'height' => '120%', 'filterUnits' => 'objectBoundingBox', 'primitiveUnits' => 'userSpaceOnUse'],
+        'line' => ['x1' => '0', 'y1' => '0', 'x2' => '0', 'y2' => '0'],
+        'linearGradient' => ['x1' => '0%', 'y1' => '0%', 'x2' => '100%', 'y2' => '0%', 'gradientUnits' => 'objectBoundingBox', 'spreadMethod' => 'pad'],
+        'marker' => ['refX' => '0', 'refY' => '0', 'markerWidth' => '3', 'markerHeight' => '3', 'markerUnits' => 'strokeWidth', 'orient' => '0'],
+        'mask' => ['x' => '-10%', 'y' => '-10%', 'width' => '120%', 'height' => '120%', 'maskUnits' => 'objectBoundingBox', 'maskContentUnits' => 'userSpaceOnUse'],
+        'pattern' => ['x' => '0', 'y' => '0', 'patternUnits' => 'objectBoundingBox', 'patternContentUnits' => 'userSpaceOnUse'],
+        'radialGradient' => ['cx' => '50%', 'cy' => '50%', 'r' => '50%', 'fr' => '0%', 'gradientUnits' => 'objectBoundingBox', 'spreadMethod' => 'pad'],
+        'rect' => ['x' => '0', 'y' => '0'],
+        'svg' => ['x' => '0', 'y' => '0', 'width' => '100%', 'height' => '100%', 'preserveAspectRatio' => 'xMidYMid meet'],
+    ];
     function a(string $s) {
-        $a = xml\a($s);
+        $a = xml\a($s, ['metadata' => 1]);
         foreach ($a as $k => $v) {
             if (!\is_array($v)) {
                 continue;
             }
-            if (1 === $v[0] && false !== \strpos($v[1], '=')) {
+            if (1 === $v[0]) {
                 $t = xml\t($v[1]);
-                foreach ($t[1] as [$kk, &$vv]) {
-                    if (null === $vv) {
-                        continue;
-                    }
-                    if ("" === $vv) {
-                        continue;
-                    }
-                    $q = false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "";
-                    if ($u = a1[$kk = \strtolower($kk)] ?? 0) {
-                        if ("" !== ($vvv = \substr(k\_style($kk . ':' . ($q ? \substr($vv, 1, -1) : $vv)), \strlen($kk) + 1))) {
+                if ($t[1]) {
+                    foreach ($t[1] as $i => [&$kk, &$vv]) {
+                        $kk = \strtolower($kk);
+                        if (null === $vv) {
+                            continue;
+                        }
+                        if ("" === $vv) {
+                            continue;
+                        }
+                        if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
+                            $vv = \substr($vv, 1, -1);
+                        }
+                        if ($u = a2[$t[0]][$kk] ?? 0) {
+                            if ($vv === a2[$t[0]][$kk]) {
+                            echo json_encode([$t[0],$kk]);
+                            echo '<br/>';
+                            }
+                        }
+                        if ($u = a1[$kk] ?? 0) {
+                            if ("" === ($vvv = \substr(k\_style($kk . ':' . \htmlspecialchars_decode($vv)), \strlen($kk) + 1))) {
+                                unset($t[1][$i]);
+                                continue;
+                            }
                             if (\is_string($u) && $u === \substr($vvv, $uu = -\strlen($u))) {
                                 $vvv = \substr($vvv, 0, $uu);
                             }
-                            $vv = $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
+                            $vv = $q . e($vvv, $q) . $q;
                             continue;
                         }
+                        if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f(\htmlspecialchars_decode($vv), $t[0]))) {
+                            $vv = $q . e($vvv, $q) . $q;
+                            continue;
+                        }
+                        $vv = "" !== $vv ? $q . $vv . $q : null;
                     }
-                    if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f($q ? \substr($vv, 1, -1) : $vv, $t[0]))) {
-                        $vv = $q . \htmlspecialchars($vvv, \ENT_HTML5 | \ENT_QUOTES, 'UTF-8', false) . $q;
-                        continue;
-                    }
+                    $a[$k][1] = $t;
+                    unset($kk, $vv);
+                    continue;
                 }
-                $a[$k][1] = $t;
-                unset($vv);
-                continue;
             }
             if (3 === $v[0] && \is_array($x = xml\p2v($a, $k)) && 1 === $x[0]) {
                 $t = \is_array($x[1]) ? $x[1] : xml\t($x[1]);
@@ -78,23 +106,32 @@ namespace x\minify\x\svg {
         }
         return $a;
     }
+    function e(string $s, string $q) {
+        $s = \strtr($s, ['&' => '&amp;', '<' => '&lt;', '>' => '&gt;']);
+        if ('"' === $q) {
+            $s = \strtr($s, ['"' => '&#34;']);
+        } else if ("'" === $q) {
+            $s = \strtr($s, ["'" => '&#39;']);
+        }
+        return $s;
+    }
     function s(array $a, $bool = 0, $strict = 0, $void = 1) {
         return xml\s($a, $bool, $strict, $void);
     }
 }
 
 namespace x\minify\x\svg\k {
-    use x\minify\x\{function css};
+    use x\minify\x\{function css, xml};
     function _class(string $s) {
-        return \trim(\preg_replace('/\s+/', ' ', $s));
+        return \trim(xml\w($s));
     }
     function _d(string $s, $t = 0) {
-        return 'path' === $t ? \trim(\preg_replace('/\s+/', ' ', $s)) : $s;
+        return 'path' === $t ? \trim(xml\w($s)) : $s;
     }
     function _media(string $s) {
         return \substr(_style('@x ' . $s . '{x:x}'), 3, -5);
     }
     function _style(string $s) {
-        return \substr(css('x{' . \htmlspecialchars_decode($s) . '}') ?? "", 2, -1);
+        return \substr(css('x{' . $s . '}') ?? "", 2, -1);
     }
 }

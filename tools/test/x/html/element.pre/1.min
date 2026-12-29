@@ -1,5 +1,5 @@
 <pre style="color:red;font-weight:400"><code>asdf {
-  asdf:<mark> asdf</mark>;
-  asdf: <mark role="none">asdf</mark>;
+  asdf:<span> asdf</span>;
+  asdf: <span role="none">asdf</span>;
 }
 </code></pre>
