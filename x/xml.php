@@ -258,7 +258,7 @@ namespace x\minify\x\xml {
         $at = $k;
         return $r;
     }
-    function s(array $a, $bool = 0, $quote = 0, $text = 1, $void = 1) {
+    function s(array $a, $bool = 0, $quote = 0, $text = 1, $void = 2) {
         if (!$a) {
             return null;
         }
@@ -289,7 +289,7 @@ namespace x\minify\x\xml {
                         $m = \substr($t[0], 1);
                         $s .= '<' . $t[0];
                         $w = 0;
-                        if (\is_array($void) && ($void[$m] ?? 0) || $void) {
+                        if ($void) {
                             if (\is_array($x = p2v($a, $k)) && 1 === $x[0] && '/' !== $x[1][1]) {
                                 // `<asdf asdf="asdf"></asdf>` → `<asdf asdf="asdf"/>`
                                 if ($m === ($o = \is_array($x[1]) ? $x[1] : t($x[1]))[0] && 0 === $o[2]) {
@@ -306,8 +306,13 @@ namespace x\minify\x\xml {
                     $s .= '<' . $t[0];
                     // <https://www.w3.org/TR/xml#NT-Attribute>
                     if ($t[1]) {
+                        $exist = [];
                         foreach ($t[1] as $vv) {
                             [$kk, $vv] = $vv;
+                            if (isset($exist[$kk])) {
+                                continue;
+                            }
+                            $exist[$kk] = 1;
                             // <https://www.w3.org/TR/SVG2/text.html#TextLayoutPreMultiline>
                             // <https://www.w3.org/TR/xml#sec-white-space>
                             if ('white-space' === $kk || 'xml:space' === $kk) {
@@ -329,7 +334,7 @@ namespace x\minify\x\xml {
                             }
                         }
                     }
-                    $s .= ($t[2] ? ($quote && false !== \strpos($s, '=') && false === \strpos(c2, $s[-1]) ? ' ' : "") . '/' : "") . '>';
+                    $s .= ($t[2] ? ($quote && $t[1] && 1 === $t[2] && false === \strpos(c2, $s[-1]) ? ' ' : "") . (1 === $t[2] ? '/' : "") : "") . '>';
                     continue;
                 }
                 // <https://www.w3.org/TR/xml#NT-PI>
@@ -385,14 +390,14 @@ namespace x\minify\x\xml {
             }
             if ($text && "" !== ($v = w($v, $w))) {
                 if (' ' === $v) {
-                    if (!($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' !== $x[1][0][0] || '/' !== $x[1][1]) && !($x = p2v($a, $k)) || \is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' === $x[1][0][0] || '/' === $x[1][1])) {
+                    if (!($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (2 === $void || !$x[1][2]) : '/' !== $x[1][1] && (2 === $void || '/' !== $x[1][-2]))) && !($x = p2v($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))) {
                         continue;
                     }
                 }
-                if (!$w && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' === $x[1][0][0] || '/' === $x[1][1])))) {
+                if (!$w && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))))) {
                     $v = \substr($v, 0, -1);
                 }
-                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || \is_array($x[1]) && '/' !== $x[1][0][0] || '/' !== $x[1][1])))) {
+                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (2 === $void || !$x[1][2]) : '/' !== $x[1][1] && (2 === $void || '/' !== $x[1][-2])))))) {
                     $v = \substr($v, 1);
                 }
             }
@@ -458,6 +463,9 @@ namespace x\minify\x\xml {
     function w(string $s, $w = 0) {
         // <https://www.w3.org/TR/xml#sec-white-space>
         if ($w && ('white-space' === $w[0] && 'pre' === $w[1] || 'xml:space' === $w[0] && 'preserve' === $w[1])) {
+            return $s;
+        }
+        if (false === \strpos($s, '  ') && \strcspn($s, "\f\n\r\t\v") === \strlen($s)) {
             return $s;
         }
         $r = '\s+';
