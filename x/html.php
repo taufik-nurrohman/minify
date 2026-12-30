@@ -167,7 +167,7 @@ namespace x\minify\x\html {
             $a[$k][1] = $t;
         }
         if (!$text) {
-            return xml\s($a, 1, 1, $text, 0);
+            return xml\s($a, 0, 1, $text, 0);
         }
         $r = [];
         foreach ($a as $k => $v) {
@@ -267,7 +267,7 @@ namespace x\minify\x\html {
             }
             $r[] = $v;
         }
-        return \strtr(xml\s($r, 1, 1, $text, 0), [x1a => ""]);
+        return \strtr(xml\s($r, 0, 1, $text, 0), [x1a => ""]);
     }
 }
 

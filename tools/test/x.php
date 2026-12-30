@@ -31,6 +31,7 @@ $s = '<!DOCTYPE html>';
 $s .= '<html dir="ltr">';
 $s .= '<head>';
 $s .= '<meta charset="utf-8">';
+$s .= '<meta content="width=device-width" name="viewport">';
 $s .= '<title>';
 $s .= 'Minify ' . strtoupper($x);
 $s .= '</title>';
@@ -66,7 +67,7 @@ $s .= <<<CSS
 CSS;
 $s .= '</style>';
 $s .= '</head>';
-$s .= '<body>';
+$s .= '<body style="margin:0;padding:1em;">';
 
 $s .= '<form method="get">';
 $s .= '<fieldset>';
@@ -125,14 +126,14 @@ foreach ($files as $v) {
     }
     $raw = file_get_contents($v);
     $s .= '<h1 id="' . ($n = basename($v, '.max')) . '"><a aria-hidden="true" href="#' . $n . '">&sect;</a> ' . \strtr($v, [PATH . D => ".\\", D => "\\"]) . '</h1>';
-    $s .= '<div style="display:flex;gap:1em;margin:1em 0 0;">';
-    $s .= '<pre style="background:#ccc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
+    $s .= '<div style="display:flex;flex-wrap:wrap;gap:1em;">';
+    $s .= '<pre style="background:#ccc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1 1 500px;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
     $s .= strtr(htmlspecialchars($raw), [
         "\t" => '<span class="c-t">' . "\t" . '</span>',
         ' ' => '<span class="c-s"> </span>'
     ]);
     $s .= '</pre>';
-    $s .= '<div style="display:flex;flex:1;flex-direction:column;gap:1em;min-width:0;">';
+    $s .= '<div style="display:flex;flex:1 1 500px;flex-direction:column;gap:1em;min-width:0;">';
     $a = $b = "";
     $a .= '<pre style="background:#cfc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
     $start = microtime(true);

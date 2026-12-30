@@ -10,7 +10,6 @@ namespace x\minify\x\xml {
     const a1 = [34 => '&quot;', 38 => '&amp;', 39 => '&apos;', 60 => '&lt;', 62 => '&gt;'];
     const c1 = " \f\n\r\t\v";
     const c2 = '"' . "'";
-    const c3 = c1 . c2 . '=>';
     function a(string $s, array $raw = []) {
         $r = [];
         if ("" === $s) {
@@ -112,12 +111,12 @@ namespace x\minify\x\xml {
                 }
                 $r[] = [1, $c = \substr($s, $i, $at - $i)];
                 $i = $at;
-                if ($raw && $c && '/' !== $c[1] && '/' !== $c[-2] && isset($raw[$k = \substr($c, 1, \strcspn($c, " \f\n\r\t\v>", 1))])) {
+                if ($raw && $c && '/' !== $c[1] && '/' !== $c[-2] && isset($raw[$k = \substr($c, 1, \strcspn($c, c1 . '>', 1))])) {
                     $e = $start = \min($i, $limit);
                     $m = \strlen($k) + 2;
                     while (false !== ($e = \strpos($s, '</' . $k, $e))) {
                         $z = $e + $m;
-                        if ('>' === ($s[$z += \strspn($s, " \f\n\r\t\v", $z)] ?? 0)) {
+                        if ('>' === ($s[$z += \strspn($s, c1, $z)] ?? 0)) {
                             break;
                         }
                         $e += $m;
@@ -227,7 +226,7 @@ namespace x\minify\x\xml {
             if ($i >= $limit) {
                 break;
             }
-            if (!$at = \strcspn($s, c3, $i, $limit - $i)) {
+            if (!$at = \strcspn($s, c1 . c2 . '=>', $i, $limit - $i)) {
                 ++$i;
                 continue;
             }
@@ -259,7 +258,7 @@ namespace x\minify\x\xml {
         $at = $k;
         return $r;
     }
-    function s(array $a, $flow = 0, $quote = 0, $text = 1, $void = 1) {
+    function s(array $a, $block = 1, $quote = 0, $text = 1, $void = 1) {
         if (!$a) {
             return null;
         }
@@ -368,7 +367,7 @@ namespace x\minify\x\xml {
                                 continue;
                             }
                             if ('[' === $vv[0] && ']' === $vv[-1]) {
-                                if ("" !== ($vv = s(a(\substr($vv, 1, -1)), $flow, $quote, $text, $void))) {
+                                if ("" !== ($vv = s(a(\substr($vv, 1, -1)), $block, $quote, $text, $void))) {
                                     $s .= '[' . $vv . ']';
                                 }
                                 continue;
@@ -390,7 +389,7 @@ namespace x\minify\x\xml {
             if ($text && "" !== ($v = w($v, $w))) {
                 if (' ' === $v) {
                     if ((
-                        !($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (!$flow || !$x[1][2]) : '/' !== $x[1][1] && (!$flow || '/' !== $x[1][-2])))
+                        !($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && ($block || !$x[1][2]) : '/' !== $x[1][1] && ($block || '/' !== $x[1][-2])))
                     ) && (
                         !($x = p2v($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))
                     )) {
@@ -400,7 +399,7 @@ namespace x\minify\x\xml {
                 if (!$w && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))))) {
                     $v = \substr($v, 0, -1);
                 }
-                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && (!$flow || !$x[1][2]) : '/' !== $x[1][1] && (!$flow || '/' !== $x[1][-2])))))) {
+                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && ($block || !$x[1][2]) : '/' !== $x[1][1] && ($block || '/' !== $x[1][-2])))))) {
                     $v = \substr($v, 1);
                 }
             }
@@ -433,7 +432,7 @@ namespace x\minify\x\xml {
                 }
                 continue;
             }
-            if (!$at = \strcspn($s, c3 . '/', $i, $limit - $i)) {
+            if (!$at = \strcspn($s, c1 . c2 . '/=>', $i, $limit - $i)) {
                 ++$i;
                 continue;
             }
@@ -471,7 +470,7 @@ namespace x\minify\x\xml {
         if ($w && ('white-space' === $w[0] && 'pre' === $w[1] || 'xml:space' === $w[0] && 'preserve' === $w[1])) {
             return $s;
         }
-        if (false === \strpos($s, '  ') && \strcspn($s, "\f\n\r\t\v") === \strlen($s)) {
+        if (false === \strpos($s, '  ') && \strcspn($s, \substr(c1, 1)) === \strlen($s)) {
             return $s;
         }
         $r = '\s+';
