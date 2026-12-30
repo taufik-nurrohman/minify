@@ -131,7 +131,7 @@ it will likely work just as well after the compression. If it doesn’t, please 
 
  [issues/new]: https://github.com/taufik-nurrohman/minify/issues/new
 
-Tests
+Tools
 -----
 
 Clone this repository into the root of your web server that supports PHP and then you can open the `tools/test/x.php`
