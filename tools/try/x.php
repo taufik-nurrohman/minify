@@ -98,7 +98,7 @@ if ("" !== trim($_SESSION['r'][1] ?? "")) {
     $s .= '<p style="color:#' . ($slow ? '800' : '080') . ';">Parsed in ' . round($time, 2) . ' ms.</p>';
 }
 
-$s .= '<p style="display:flex;flex-wrap:wrap;gap:0.25em;">';
+$s .= '<p style="display:flex;flex-wrap:wrap;gap:.25em;">';
 $s .= '<select name="x" onchange="location.href=\'x.php?x=\'+this.value;">';
 foreach (['css', 'html', 'js', 'json', 'php', 'svg', 'xml'] as $xx) {
     $s .= '<option' . ($x === $xx ? ' selected' : "") . ' value="' . $xx . '">' . strtoupper($xx) . '</option>';
