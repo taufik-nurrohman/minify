@@ -26,12 +26,17 @@ if (is_array($_GET['x'] ?? 0)) {
 $x = basename($_GET['x'] ?? 'html');
 
 if ('POST' === $_SERVER['REQUEST_METHOD']) {
-    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][filemtime(__FILE__)] ?? 1)) {
+    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][md5(__FILE__)] ?? 1)) {
         $_SESSION['alert'] = 'Invalid token.';
         header('location: x.php?x=' . $x);
         exit;
     }
-    if (strlen($content = $_POST['content'] ?? "") > 102400) {
+    if (is_array($content = $_POST['content'] ?? "")) {
+        $_SESSION['alert'] = 'Parameter <code>content</code> must be a scalar.';
+        header('location: x.php?x=' . $x);
+        exit;
+    }
+    if (strlen($content) > 102400) {
         $_SESSION['alert'] = 'For security reasons, the maximum content size has been limited to 100 KiB.';
         header('location: x.php?x=' . $x);
         exit;
@@ -71,7 +76,7 @@ $s .= '<title>';
 $s .= 'Minify ' . strtoupper($x);
 $s .= '</title>';
 $s .= '<style>';
-$s .= 'button,input,select,textarea{font:inherit}button,input[type=checkbox],input[type=radio],select{cursor:pointer}.c-s,.c-t{opacity:.5;position:relative}.c-s::before{bottom:0;content:\'·\';left:0;position:absolute;right:0;text-align:center;top:0}.c-t::before{bottom:0;content:\'→\';left:0;position:absolute;right:0;text-align:center;top:0}';
+$s .= 'button,input,select,textarea{font:inherit}button,input[type=checkbox],input[type=radio],label,select{cursor:pointer}.c-s,.c-t{opacity:.5;position:relative}.c-s::before{bottom:0;content:\'·\';left:0;position:absolute;right:0;text-align:center;top:0}.c-t::before{bottom:0;content:\'→\';left:0;position:absolute;right:0;text-align:center;top:0}';
 $s .= '</style>';
 $s .= '</head>';
 $s .= '<body style="margin:0;padding:1em;">';
@@ -114,7 +119,7 @@ $s .= '</button>';
 $s .= ' ';
 $s .= '</p>';
 
-$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][filemtime(__FILE__)] = bin2hex(random_bytes(16))) . '">';
+$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][md5(__FILE__)] = bin2hex(random_bytes(16))) . '">';
 
 $s .= '</form>';
 
