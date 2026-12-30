@@ -15,6 +15,8 @@ date_default_timezone_set('Asia/Jakarta');
 define('D', DIRECTORY_SEPARATOR);
 define('PATH', __DIR__);
 
+require PATH . D . '..' . D . '..' . D . 'x.php';
+
 if (array_key_exists('x', $_GET) && !is_string($_GET['x'])) {
     $_SESSION['alert'] = 'Parameter <code>x</code> must be a string.';
     header('location: x.php');
@@ -22,12 +24,6 @@ if (array_key_exists('x', $_GET) && !is_string($_GET['x'])) {
 }
 
 $x = basename($_GET['x'] ?? 'html');
-
-if (is_file($file = __DIR__ . D . '..' . D . '..' . D . 'x' . D . $x . '.php')) {
-    (static function ($f) {
-        require $f;
-    })($file);
-}
 
 if ('POST' === $_SERVER['REQUEST_METHOD']) {
     if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][filemtime(__FILE__)] ?? 1)) {
@@ -43,7 +39,7 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
     $_SESSION['r'][0] = $content;
     $t = hrtime(true);
     if (!is_callable($f = "x\\minify\\x\\" . $x)) {
-        $_SESSION['alert'] = 'Undefined function <code>' . $f . '(?string $value): ?string</code>.';
+        $_SESSION['alert'] = 'Undefined function <code>' . $f . '</code>.';
         header('location: x.php?x=' . $x);
         exit;
     }

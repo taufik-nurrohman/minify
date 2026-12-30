@@ -15,6 +15,21 @@ define('PATH', __DIR__);
 
 require PATH . D . '..' . D . '..' . D . 'x.php';
 
+if (array_key_exists('batch', $_GET) && !is_string($_GET['batch'])) {
+    header('location: x.php');
+    exit;
+}
+
+if (array_key_exists('view', $_GET) && !is_string($_GET['view'])) {
+    header('location: x.php');
+    exit;
+}
+
+if (array_key_exists('x', $_GET) && !is_string($_GET['x'])) {
+    header('location: x.php');
+    exit;
+}
+
 $view = basename($_GET['view'] ?? 'result');
 $x = basename($_GET['x'] ?? 'html');
 
