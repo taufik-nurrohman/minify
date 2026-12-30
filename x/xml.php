@@ -94,6 +94,11 @@ namespace x\minify\x\xml {
                     $i = $at;
                     continue;
                 }
+                if ($i + 1 < $limit && false !== \strpos(c1, $s[$i + 1])) {
+                    $r[] = $c;
+                    ++$i;
+                    continue;
+                }
                 // <https://www.w3.org/TR/xml/#NT-ETag>
                 // <https://www.w3.org/TR/xml/#NT-EmptyElemTag>
                 // <https://www.w3.org/TR/xml/#NT-STag>

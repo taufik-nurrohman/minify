@@ -1,11 +1,11 @@
 <?php
 
 namespace {
-    foreach (['css', 'js', 'svg', 'xml'] as $x) {
-        if (!function_exists("x\\minify\\x\\" . $x)) {
-            require __DIR__ . DIRECTORY_SEPARATOR . $x . '.php';
+    (static function () {
+        foreach (['css', 'js', 'json', 'svg', 'xml'] as $x) {
+            require_once __DIR__ . '/' . $x . '.php';
         }
-    }
+    })();
 }
 
 namespace x\minify\x {
