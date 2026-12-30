@@ -492,7 +492,7 @@ namespace x\minify\x\css {
                         $q = 0;
                         $w = v($v[1]);
                         // <https://mothereff.in/unquoted-attributes>
-                        if ("" === $w || '-' === $w || 0 === \strpos($w, '--') || '-' === $w[0] && \strspn($w, c8, 1) || \strspn($w, c8)) {
+                        if ("" === $w || '-' === $w || 0 === \strpos($w, '--') || '-' === $w[0] && \strspn($w, c8, 1, 1) || \strspn($w, c8, 0, 1)) {
                             $q = 1;
                         } else if (\strcspn($w, c3 . c5) !== \strlen($w)) {
                             $q = 1;
@@ -624,7 +624,7 @@ namespace x\minify\x\css {
                         $v = a3[$v];
                     }
                 // Assume a chunk that starts with a number-like as a unit value
-                } else if ('-' === $c[0] && \strspn($c, c8 . '.', 1) || \strspn($c, c8 . '.')) {
+                } else if ('-' === $c[0] && \strspn($c, c8 . '.', 1, 1) || \strspn($c, c8 . '.', 0, 1)) {
                     $v = n($c, $calc);
                 // Try to minify word such as `none` to `0`
                 } else if (isset(a6[$c]) && ':' === p2v($a, $k, $at) && \is_string($b = p2v($a, $at)) && isset(a6[$c][$b = \strtolower($b)])) {

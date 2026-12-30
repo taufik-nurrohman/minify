@@ -15,17 +15,17 @@ define('PATH', __DIR__);
 
 require PATH . D . '..' . D . '..' . D . 'x.php';
 
-if (array_key_exists('batch', $_GET) && !is_string($_GET['batch'])) {
+if (is_array($_GET['batch'] ?? 0)) {
     header('location: x.php');
     exit;
 }
 
-if (array_key_exists('view', $_GET) && !is_string($_GET['view'])) {
+if (is_array($_GET['view'] ?? 0)) {
     header('location: x.php');
     exit;
 }
 
-if (array_key_exists('x', $_GET) && !is_string($_GET['x'])) {
+if (is_array($_GET['x'] ?? 0)) {
     header('location: x.php');
     exit;
 }
@@ -51,35 +51,7 @@ $s .= '<title>';
 $s .= 'Minify ' . strtoupper($x);
 $s .= '</title>';
 $s .= '<style>';
-$s .= <<<CSS
-
-.c-s,
-.c-t {
-  opacity: 0.5;
-  position: relative;
-}
-
-.c-s::before {
-  bottom: 0;
-  content: '·';
-  left: 0;
-  position: absolute;
-  right: 0;
-  text-align: center;
-  top: 0;
-}
-
-.c-t::before {
-  bottom: 0;
-  content: '→';
-  left: 0;
-  position: absolute;
-  right: 0;
-  text-align: center;
-  top: 0;
-}
-
-CSS;
+$s .= 'button,input,select,textarea{font:inherit}button,input[type=checkbox],input[type=radio],label,select{cursor:pointer}.c-s,.c-t{opacity:.5;position:relative}.c-s::before{bottom:0;content:\'·\';left:0;position:absolute;right:0;text-align:center;top:0}.c-t::before{bottom:0;content:\'→\';left:0;position:absolute;right:0;text-align:center;top:0}';
 $s .= '</style>';
 $s .= '</head>';
 $s .= '<body style="margin:0;padding:1em;">';
@@ -141,7 +113,7 @@ foreach ($files as $v) {
     }
     $raw = file_get_contents($v);
     $s .= '<h1 id="' . ($n = basename($v, '.max')) . '"><a aria-hidden="true" href="#' . $n . '">&sect;</a> ' . \strtr($v, [PATH . D => ".\\", D => "\\"]) . '</h1>';
-    $s .= '<div style="display:flex;flex-wrap:wrap;gap:1em;">';
+    $s .= '<div role="group" style="display:flex;flex-wrap:wrap;gap:1em;min-width:0;">';
     $s .= '<pre style="background:#ccc;border:1px solid rgb(0 0 0/.25);color:#000;flex:1 1 500px;font:normal normal 100%/1.25 monospace;margin:0;padding:.5em;tab-size:4;white-space:pre-wrap;word-wrap:break-word;">';
     $s .= strtr(htmlspecialchars($raw), [
         "\t" => '<span class="c-t">' . "\t" . '</span>',

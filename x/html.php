@@ -251,7 +251,7 @@ namespace x\minify\x\html {
                     }
                 }
                 if ($p2v = xml\p2v($a, $k)) {
-                    if ($v && \strspn($v, xml\c1) && 1 === $p2v[0] && isset(t4[$o = \strtolower($p2v[1][0])])) {
+                    if ($v && \strspn($v, xml\c1, 0, 1) && 1 === $p2v[0] && isset(t4[$o = \strtolower($p2v[1][0])])) {
                         $v = x1a . $v;
                     }
                     if (1 === $p2v[0] && (isset(t1[$o = \trim(\strtolower($p2v[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {

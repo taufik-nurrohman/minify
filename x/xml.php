@@ -21,7 +21,7 @@ namespace x\minify\x\xml {
             $c = $s[$i];
             // <https://www.w3.org/TR/xml#NT-Reference>
             if ('&' === $c) {
-                $at = \strcspn($s, c1 . ';&', $i + 1) + 1;
+                $at = \strcspn($s, c1 . '&;<', $i + 1) + 1;
                 if (';' === $s[$at + $i]) {
                     ++$at;
                 }
@@ -94,8 +94,10 @@ namespace x\minify\x\xml {
                     $i = $at;
                     continue;
                 }
-                if ($i + 1 < $limit && false !== \strpos(c1, $s[$i + 1])) {
-                    $r[] = $c;
+                // This tokenizer parses XML syntax loosely. It does not care about the validity of the tag name.
+                // However, it should not mark `<` followed by white-space, `&`, or `<` as a valid starting tag.
+                if (\strspn($s, c1 . '&<', $i + 1, 1)) {
+                    $r[] = $c; // Stray `<` character
                     ++$i;
                     continue;
                 }
@@ -136,7 +138,7 @@ namespace x\minify\x\xml {
                 }
                 continue;
             }
-            if ($at = \strcspn($s, '<&', $i)) {
+            if ($at = \strcspn($s, '&<', $i)) {
                 $r[] = \substr($s, $i, $at);
                 $i += $at;
                 continue;
