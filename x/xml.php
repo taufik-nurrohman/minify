@@ -403,15 +403,14 @@ namespace x\minify\x\xml {
             }
             // <https://www.w3.org/TR/xml#sec-white-space>
             if ($text && "" !== $v && !\end($w)) {
-                // Assume that one space between token(s) is written intentionally, not just to format the syntax
+                // Assume that one space between token(s) is written intentionally, not just to tidy up the syntax
                 if (' ' === $v) {
                     $s .= $v; // Keep the one space
                     continue;
                 }
                 $l2t = ' ' === $v[0] && !\strspn($v, c1, 1, 1); // One space to the left
                 $r3t = ' ' === $v[-1] && !\strspn($v, c1, -2, 1); // One space to the right
-                $v = w($v); // Else, collapse all sorts of white-space(s) into one space
-                if (' ' === $v) {
+                if (\strspn($v, c1) === \strlen($v)) {
                     if ((
                         !($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && ($block || !$x[1][2]) : '/' !== $x[1][1] && ($block || '/' !== $x[1][-2])))
                     ) && (
@@ -419,6 +418,9 @@ namespace x\minify\x\xml {
                     )) {
                         continue;
                     }
+                    $v = ' ';
+                } else {
+                    $v = w($v); // Else, collapse all white-space(s) into one space
                 }
                 if (!$r3t && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))))) {
                     $v = \substr($v, 0, -1);
@@ -490,6 +492,19 @@ namespace x\minify\x\xml {
         return $q . $s . $q;
     }
     function w(string $s) {
-        return \preg_replace('/\s+/', ' ', $s); // TODO
+        $i = 0;
+        $limit = \strlen($s);
+        if ("" === $s || ' ' === $s || false === \strpos($s, '  ') && $limit === \strcspn($s, \substr(c1, 1))) {
+            return $s;
+        }
+        $r = "";
+        while ($i < $limit) {
+            $r .= \substr($s, $i, $eat = \strcspn($s, c1, $i));
+            if (($i += $eat) < $limit) {
+                $r .= ' ';
+                $i += \strspn($s, c1, $i);
+            }
+        }
+        return $r;
     }
 }

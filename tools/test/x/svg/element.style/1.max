@@ -1,0 +1,16 @@
+<style
+
+  type = "text/css"
+
+>
+
+  <![CDATA[
+
+    :root {
+      color : rgb( 255 0 0 / 1 ) ;
+      font-weight : normal ;
+    }
+
+  ]]>
+
+</style>

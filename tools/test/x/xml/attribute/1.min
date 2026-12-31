@@ -1,1 +1,16 @@
-<asdf asdf-1=" asdf " asdf-2=' asdf '>asdf asdf asdf asdf asdf asdf asdf asdf asdf asdf asdf asdf</asdf>
+<asdf xml:space="preserve">
+
+asdf asdf asdf asdf
+asdf asdf      asdf
+
+     asdf asdf asdf
+asdf asdf asdf asdf
+
+  <asdf xml:space="default">asdf asdf asdf asdf asdf asdf asdf <asdf xml:space="preserve">
+
+        asdf asdf asdf asdf
+        asdf asdf      asdf
+
+      </asdf> asdf asdf asdf asdf asdf asdf asdf</asdf>
+
+</asdf>

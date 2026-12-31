@@ -2,7 +2,7 @@
 
 namespace {
     (static function () {
-        foreach (['css', 'js', 'xml'] as $x) {
+        foreach (['css', 'js', 'json', 'xml'] as $x) {
             require_once __DIR__ . '/' . $x . '.php';
         }
     })();
@@ -15,7 +15,7 @@ namespace x\minify\x {
 }
 
 namespace x\minify\x\svg {
-    use x\minify\x\{function css, function js, xml};
+    use x\minify\x\{function css, function js, function json, xml};
     const a1 = [
         'alignment-baseline' => 1, 'baseline-shift' => 'px', 'clip-path' => 1, 'clip-rule' => 1, 'color' => 1,
         'color-interpolation' => 1, 'color-interpolation-filters' => 1, 'cursor' => 1, 'cx' => 'px', 'cy' => 'px',
@@ -61,7 +61,6 @@ namespace x\minify\x\svg {
                 $t = xml\t($v[1]);
                 if ($t[1]) {
                     foreach ($t[1] as $i => [&$kk, &$vv]) {
-                        $kk = \strtolower($kk);
                         if (null === $vv) {
                             continue;
                         }
@@ -101,10 +100,25 @@ namespace x\minify\x\svg {
             }
             if (3 === $v[0] && \is_array($x = xml\p2v($a, $k)) && 1 === $x[0]) {
                 $t = \is_array($x[1]) ? $x[1] : xml\t($x[1]);
+                $v[1] = \substr($v[1], 9, -3);
                 if ('script' === $t[0]) {
-                    $a[$k][1] = '<![CDATA[' . js(\substr($v[1], 9, -3)) . ']]>';
+                    $json = 0;
+                    if ($t[1]) {
+                        foreach ($t[1] as [$kk, $vv]) {
+                            if ('type' === $kk) {
+                                if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
+                                    $vv = \substr($vv, 1, -1);
+                                }
+                                if ('importmap' === $vv || 'speculationrules' === $vv || 'json' === \substr($vv, -4)) {
+                                    $json = 1;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    $a[$k][1] = '<![CDATA[' . ($json ? json($v[1]) : js($v[1])) . ']]>';
                 } else if ('style' === $t[0]) {
-                    $a[$k][1] = '<![CDATA[' . css(\substr($v[1], 9, -3)) . ']]>';
+                    $a[$k][1] = '<![CDATA[' . css($v[1]) . ']]>';
                 }
             }
         }
@@ -116,9 +130,39 @@ namespace x\minify\x\svg {
                     continue;
                 }
                 // Remove `<metadata>…</metadata>`
-                if ('/metadata' === $v[1][0] && $r && -1 === ($r[$z = \array_key_last($r)])[0]) {
-                    \array_splice($r, -2); // Remove `[-1, '…']` and `[1, ['metadata', […], 0]`
-                    continue; // Skip `[1, ['/metadata', []], 0]`
+                if ('/metadata' === $v[1][0] && $r && -1 === ($r[\array_key_last($r)])[0]) {
+                    \array_splice($r, -2);
+                    continue;
+                }
+                // Remove empty `<script>…</script>`
+                if ('/script' === $v[1][0] && $r && \is_array($x = xml\p2v($a, $k)) && 3 === $x[0] && '<![CDATA[]]>' === $x[1]) {
+                    while ($r && 1 !== $r[$z = \array_key_last($r)][0]) {
+                        \array_pop($r);
+                    }
+                    $keep = 0;
+                    foreach ($r[$z][1][1] ?? [] as [$kk, $vv]) {
+                        if ('id' === $kk || 'src' === $kk) {
+                            $keep = 1;
+                            break;
+                        }
+                    }
+                    $keep ? ($r[$z][1][2] = 1) : \array_pop($r);
+                    continue;
+                }
+                // Remove empty `<style>…</style>`
+                if ('/style' === $v[1][0] && $r && \is_array($x = xml\p2v($a, $k)) && 3 === $x[0] && '<![CDATA[]]>' === $x[1]) {
+                    while ($r && 1 !== $r[$z = \array_key_last($r)][0]) {
+                        \array_pop($r);
+                    }
+                    $keep = 0;
+                    foreach ($r[$z][1][1] ?? [] as [$kk, $vv]) {
+                        if ('id' === $kk) {
+                            $keep = 1;
+                            break;
+                        }
+                    }
+                    $keep ? ($r[$z][1][2] = 1) : \array_pop($r);
+                    continue;
                 }
             }
             $r[] = $v;

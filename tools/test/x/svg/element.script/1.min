@@ -1,0 +1,1 @@
+<script><![CDATA[const asdf=1]]></script><script type="importmap"><![CDATA[{"imports":{"asdf":"asdf://asdf/asdf.asdf"}}]]></script><script type="module"><![CDATA[import{asdf}from'asdf';asdf.call(window)]]></script>
