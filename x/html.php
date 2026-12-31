@@ -87,9 +87,6 @@ namespace x\minify\x\html {
     // <https://html.spec.whatwg.org/multipage/syntax.html#escapable-raw-text-elements>
     // <https://html.spec.whatwg.org/multipage/syntax.html#raw-text-elements>
     const t3 = ['pre' => 1, 'script' => 1, 'style' => 1, 'svg' => 1, 'textarea' => 1, 'title' => 1];
-    // These span-level element(s) may wrap around a portion of the text that includes white-space(s) at the start
-    // and/or end of the chosen text. If either of these white-space(s) is present, do not remove it!
-    const t4 = ['code' => 1, 'del' => 1, 'ins' => 1, 'kbd' => 1, 'mark' => 1, 'q' => 1, 'span' => 1, 'u' => 1];
     const x1a = "\x1a";
     function a(string $s) {
         return xml\a($s, t3);
@@ -243,17 +240,11 @@ namespace x\minify\x\html {
             }
             if ($text && \is_string($v)) {
                 if ($n2t = xml\n2t($a, $k)) {
-                    if ($v && false !== \strpos(xml\c1, $v[-1]) && 1 === $n2t[0] && '/' === $n2t[1][0][0] && isset(t4[$o = \strtolower(\substr($n2t[1][0], 1))])) {
-                        $v .= x1a;
-                    }
                     if (1 === $n2t[0] && (isset(t1[$o = \trim(\strtolower($n2t[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
                         $v = \rtrim($v);
                     }
                 }
                 if ($p2v = xml\p2v($a, $k)) {
-                    if ($v && \strspn($v, xml\c1, 0, 1) && 1 === $p2v[0] && isset(t4[$o = \strtolower($p2v[1][0])])) {
-                        $v = x1a . $v;
-                    }
                     if (1 === $p2v[0] && (isset(t1[$o = \trim(\strtolower($p2v[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
                         $v = \ltrim($v);
                     }

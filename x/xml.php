@@ -216,7 +216,7 @@ namespace x\minify\x\xml {
     }
     function n2t(array $a, int $k, int &$at = 0) {
         $r = $a[++$k] ?? 0;
-        while (\is_array($r) && 0 === $r[0] || \is_string($r) && "" === \trim($r)) {
+        while (\is_array($r) && 0 === $r[0] || \is_string($r) && ' ' !== $r && \strspn($r, c1) === \strlen($r)) {
             $r = $a[++$k] ?? 0;
         }
         $at = $k;
@@ -261,7 +261,7 @@ namespace x\minify\x\xml {
     }
     function p2v(array $a, int $k, int &$at = 0) {
         $r = $a[--$k] ?? 0;
-        while (\is_array($r) && 0 === $r[0] || \is_string($r) && "" === \trim($r)) {
+        while (\is_array($r) && 0 === $r[0] || \is_string($r) && ' ' !== $r && \strspn($r, c1) === \strlen($r)) {
             $r = $a[--$k] ?? 0;
         }
         $at = $k;
@@ -272,10 +272,9 @@ namespace x\minify\x\xml {
             return null;
         }
         $s = "";
-        $w = 0;
+        $w = [];
         foreach ($a as $k => $v) {
             if (\is_array($v)) {
-                $w = 0;
                 if (0 === $v[0]) {
                     if ('!' !== ($v[1][4] ?? 0) && false === \strpos($v[1], '@license') && false === \strpos($v[1], '@preserve')) {
                         continue;
@@ -295,7 +294,7 @@ namespace x\minify\x\xml {
                     $t = \is_array($v[1]) ? $v[1] : t($v[1]);
                     // <https://www.w3.org/TR/xml#NT-ETag>
                     if ('/' === ($t[0][0] ?? 0)) {
-                        $w = 0;
+                        \array_pop($w);
                         if ('-->' === \substr($s, -3)) {
                             $s .= '<' . $t[0] . '>';
                             continue;
@@ -316,6 +315,7 @@ namespace x\minify\x\xml {
                     }
                     // <https://www.w3.org/TR/xml#NT-EmptyElemTag>
                     // <https://www.w3.org/TR/xml#NT-STag>
+                    $pre = \end($w);
                     $s .= '<' . $t[0];
                     // <https://www.w3.org/TR/xml#NT-Attribute>
                     if ($t[1]) {
@@ -330,10 +330,13 @@ namespace x\minify\x\xml {
                             if ($q = $vv && false !== \strpos(c2, $vv[0]) ? $vv[0] : "") {
                                 $vv = \substr($vv, 1, -1);
                             }
-                            // <https://www.w3.org/TR/SVG2/text.html#TextLayoutPreMultiline>
                             // <https://www.w3.org/TR/xml#sec-white-space>
-                            if ('white-space' === $kk || 'xml:space' === $kk) {
-                                $w = [$kk, $vv];
+                            if ('xml:space' === $kk) {
+                                if ('default' === $vv) {
+                                    $pre = 0;
+                                } else if ('preserve' === $vv) {
+                                    $pre = 1;
+                                }
                             }
                             $s .= ' ' . $kk;
                             if ("" !== $vv) {
@@ -345,6 +348,9 @@ namespace x\minify\x\xml {
                                 $s .= $q . $ss . $q;
                             }
                         }
+                    }
+                    if (!$t[2]) {
+                        $w[] = $pre;
                     }
                     $s .= ($t[2] ? ($quote && $t[1] && 1 === $t[2] && false === \strpos(c2, $s[-1]) ? ' ' : "") . (1 === $t[2] ? '/' : "") : "") . '>';
                     continue;
@@ -395,7 +401,16 @@ namespace x\minify\x\xml {
                 $s .= e($v);
                 continue;
             }
-            if ($text && "" !== ($v = w($v, $w))) {
+            // <https://www.w3.org/TR/xml#sec-white-space>
+            if ($text && "" !== $v && !\end($w)) {
+                // Assume that one space between token(s) is written intentionally, not just to format the syntax
+                if (' ' === $v) {
+                    $s .= $v; // Keep the one space
+                    continue;
+                }
+                $l2t = ' ' === $v[0] && !\strspn($v, c1, 1, 1); // One space to the left
+                $r3t = ' ' === $v[-1] && !\strspn($v, c1, -2, 1); // One space to the right
+                $v = w($v); // Else, collapse all sorts of white-space(s) into one space
                 if (' ' === $v) {
                     if ((
                         !($x = n2t($a, $k)) || \is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && ($block || !$x[1][2]) : '/' !== $x[1][1] && ($block || '/' !== $x[1][-2])))
@@ -405,10 +420,10 @@ namespace x\minify\x\xml {
                         continue;
                     }
                 }
-                if (!$w && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))))) {
+                if (!$r3t && ' ' === $v[-1] && (!($x = n2t($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' === $x[1][0][0] : '/' === $x[1][1]))))) {
                     $v = \substr($v, 0, -1);
                 }
-                if (!$w && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && ($block || !$x[1][2]) : '/' !== $x[1][1] && ($block || '/' !== $x[1][-2])))))) {
+                if (!$l2t && "" !== $v && ' ' === $v[0] && (!($x = p2v($a, $k)) || (\is_array($x) && (1 !== $x[0] || (\is_array($x[1]) ? '/' !== $x[1][0][0] && ($block || !$x[1][2]) : '/' !== $x[1][1] && ($block || '/' !== $x[1][-2])))))) {
                     $v = \substr($v, 1);
                 }
             }
@@ -474,19 +489,7 @@ namespace x\minify\x\xml {
         }
         return $q . $s . $q;
     }
-    function w(string $s, $w = 0) {
-        // <https://www.w3.org/TR/xml#sec-white-space>
-        if ($w && ('white-space' === $w[0] && 'pre' === $w[1] || 'xml:space' === $w[0] && 'preserve' === $w[1])) {
-            return $s;
-        }
-        if (false === \strpos($s, '  ') && \strcspn($s, \substr(c1, 1)) === \strlen($s)) {
-            return $s;
-        }
-        $r = '\s+';
-        // <https://www.w3.org/TR/SVG2text.html#WhiteSpace>
-        if ($w && 'white-space' === $w[0] && 'pre-line' === $w[1]) {
-            $s = \preg_replace('/^' . ($r = '[ \t]+') . '/m', "", $s);
-        }
-        return \preg_replace('/' . $r . '/', ' ', $s);
+    function w(string $s) {
+        return \preg_replace('/\s+/', ' ', $s); // TODO
     }
 }

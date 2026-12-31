@@ -1,13 +1,43 @@
 <asdf
 
-xml:space="preserve"
+xml:space = "preserve"
 
 >
 
 asdf asdf asdf asdf
 asdf asdf      asdf
 
+     asdf asdf asdf
 asdf asdf asdf asdf
+
+  <asdf
+
+    xml:space = "default"
+
+  >
+
+    asdf asdf asdf asdf
+    asdf asdf      asdf
+
+      <asdf
+
+        xml:space = "preserve"
+
+      >
+
+        asdf asdf asdf asdf
+        asdf asdf      asdf
+
+      </asdf
+
+      >
+
+         asdf asdf asdf
+    asdf asdf asdf asdf
+
+  </asdf
+
+  >
 
 </asdf
 
