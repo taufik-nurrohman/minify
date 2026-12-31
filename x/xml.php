@@ -94,10 +94,12 @@ namespace x\minify\x\xml {
                     $i = $at;
                     continue;
                 }
-                // This tokenizer parses XML syntax loosely. It does not care about the validity of the tag name.
-                // However, it should not mark `<` followed by white-space, `&`, or `<` as a valid starting tag.
+                // This tokenizer parses XML syntax loosely. It doesn’t care about the validity of the tag name, but it
+                // also shouldn’t mark `<` followed by white-space, `&`, or `<` as a valid tag start. This ensures that
+                // a lone `<` will not continue to find its associated `>` indefinitely, causing the text between them
+                // to be treated as attribute name(s).
                 if (\strspn($s, c1 . '&<', $i + 1, 1)) {
-                    $r[] = $c; // Stray `<` character
+                    $r[] = $c;
                     ++$i;
                     continue;
                 }

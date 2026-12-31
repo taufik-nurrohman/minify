@@ -26,7 +26,7 @@ if (is_array($_GET['x'] ?? 0)) {
 $x = basename($_GET['x'] ?? 'html');
 
 if ('POST' === $_SERVER['REQUEST_METHOD']) {
-    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token'][md5(__FILE__)] ?? 1)) {
+    if (($token = $_POST['token'] ?? 0) !== ($_SESSION['token-' . md5(__FILE__)] ?? 1)) {
         $_SESSION['alert'] = 'Invalid token.';
         header('location: x.php?x=' . $x);
         exit;
@@ -119,7 +119,7 @@ $s .= '</button>';
 $s .= ' ';
 $s .= '</p>';
 
-$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token'][md5(__FILE__)] = bin2hex(random_bytes(16))) . '">';
+$s .= '<input name="token" type="hidden" value="' . ($_SESSION['token-' . md5(__FILE__)] = bin2hex(random_bytes(16))) . '">';
 
 $s .= '</form>';
 
