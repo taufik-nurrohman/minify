@@ -200,7 +200,54 @@ namespace x\minify\x\svg\k {
         return \trim(xml\w($s));
     }
     function _d(string $s, $t = 0) {
-        return 'path' === $t ? \trim(xml\w($s)) : $s;
+        if ('path' !== $t) {
+            return $s;
+        }
+        $a7s = $i = 0;
+        $limit = \strlen($s);
+        $m = $p2v = $r = "";
+        while ($i < $limit) {
+            if ($j = \strspn($s, xml\c1 . ',', $i)) {
+                $i += $j;
+                continue;
+            }
+            if (false !== \strpos('ACHLMQSTVZachlmqstvz', $c = $s[$i])) {
+                $a7s = 0;
+                $p2v = "";
+                $r .= ($m = $s[$i++]);
+                continue;
+            }
+            if ("" === $m || 'Z' === $m || 'z' === $m) {
+                return $s; // Broken
+            }
+            if (('A' === $m || 'a' === $m) && (3 === $a7s % 7 || 4 === $a7s % 7)) {
+                if ('0' !== $c && '1' !== $c) {
+                    return $s; // Broken
+                }
+            } else {
+                $num = '0123456789';
+                $j = $i + \strspn($s, '+-', $i, 1);
+                $j += \strspn($s, $num, $j);
+                if ('.' === ($s[$j] ?? 0)) {
+                    ++$j;
+                    $j += \strspn($s, $num, $j);
+                }
+                if ('E' === ($s[$j] ?? 0) || 'e' === ($s[$j] ?? 0)) {
+                    $j += 2; // `E` or `e` plus a sign or first digit
+                    $j += \strspn($s, $num, $j);
+                }
+                $c = \substr($s, $i, $j - $i);
+            }
+            if ("" === $c) {
+                return $s; // Broken
+            }
+            $w = "" !== $p2v && '+' !== $c[0] && '-' !== $c[0] && !('.' === $c[0] && false !== \strpos($p2v, '.')) ? ' ' : "";
+            $r .= $w . $c;
+            $i += \strlen($c);
+            $p2v = $c;
+            ++$a7s;
+        }
+        return $r;
     }
     function _media(string $s) {
         return \substr(_style('@x ' . $s . '{x:x}'), 3, -5);
