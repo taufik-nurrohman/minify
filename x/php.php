@@ -62,20 +62,20 @@ namespace x\minify\x\php {
         }
         return $r;
     }
-    function n2t(array $a, int $k, int &$at = 0) {
+    function n2t(array $a, int $k, int &$j = 0) {
         $r = $a[++$k] ?? 0;
         while (\is_array($r) && 0 === $r[0]) {
             $r = $a[++$k] ?? 0;
         }
-        $at = $k;
+        $j = $k;
         return $r;
     }
-    function p2v(array $a, int $k, int &$at = 0) {
+    function p2v(array $a, int $k, int &$j = 0) {
         $r = $a[--$k] ?? 0;
         while (\is_array($r) && 0 === $r[0]) {
             $r = $a[--$k] ?? 0;
         }
-        $at = $k;
+        $j = $k;
         return $r;
     }
     function s(array $a) {

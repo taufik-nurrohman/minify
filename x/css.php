@@ -104,16 +104,16 @@ namespace x\minify\x\css {
         $peek = [-1, ""];
         $r = [];
         while ($i < $limit) {
-            if ($at = \strspn($s, c1, $i)) {
-                $i += $at;
+            if ($j = \strspn($s, c1, $i)) {
+                $i += $j;
                 continue;
             }
             $c = $s[$i];
             // <https://www.w3.org/TR/css-syntax-3#consume-comment>
             if ('/' === $c && '*' === ($s[$i + 1] ?? 0)) {
-                if (false !== ($at = \strpos($s, '*/', $i + 2))) {
-                    $r[] = [0, \substr($s, $i, ($at += 2) - $i)];
-                    $i = $at;
+                if (false !== ($j = \strpos($s, '*/', $i + 2))) {
+                    $r[] = [0, \substr($s, $i, ($j += 2) - $i)];
+                    $i = $j;
                     continue;
                 }
                 // Broken
@@ -189,8 +189,8 @@ namespace x\minify\x\css {
             return '{' !== $peek[1];
         }
         while ($i < $limit) {
-            if ($at = \strcspn($s, c2 . c3 . '/;{}', $i)) {
-                $i += $at;
+            if ($j = \strcspn($s, c2 . c3 . '/;{}', $i)) {
+                $i += $j;
             }
             $c = $s[$i];
             // Skip comment(s), escape(s), and string(s)
@@ -200,25 +200,25 @@ namespace x\minify\x\css {
             }
             if ('/' === $c) {
                 if ('*' === ($s[$i + 1] ?? 0)) {
-                    if (false === ($at = \strpos($s, '*/', $i + 2))) {
+                    if (false === ($j = \strpos($s, '*/', $i + 2))) {
                         break;
                     }
-                    $i = $at + 2;
+                    $i = $j + 2;
                     continue;
                 }
                 ++$i;
                 continue;
             }
             if (false !== \strpos(c2, $c)) {
-                $eat = $i + 1;
-                while ($eat < $limit) {
-                    $eat += \strcspn($s, c3 . $c, $eat);
-                    if ($c === ($s[$eat] ?? 0)) {
+                $j = $i + 1;
+                while ($j < $limit) {
+                    $j += \strcspn($s, c3 . $c, $j);
+                    if ($c === ($s[$j] ?? 0)) {
                         break;
                     }
-                    $eat += 2;
+                    $j += 2;
                 }
-                $i = $eat + 1;
+                $i = $j + 1;
                 continue;
             }
             $peek = [$i, $c];
@@ -262,9 +262,9 @@ namespace x\minify\x\css {
             $h = '0';
         }
         foreach (['deg' => 1, 'grad' => 0.9, 'rad' => 180 / \M_PI, 'turn' => 360] as $k => $v) {
-            if ($k === \substr($h, $eat = -\strlen($k))) {
+            if ($k === \substr($h, $j = -\strlen($k))) {
                 $factor = $v;
-                $h = \substr($h, 0, $eat);
+                $h = \substr($h, 0, $j);
                 break;
             }
         }
@@ -310,9 +310,9 @@ namespace x\minify\x\css {
             $h = '0';
         }
         foreach (['deg' => 1, 'grad' => 0.9, 'rad' => 180 / \M_PI, 'turn' => 360] as $k => $v) {
-            if ($k === \substr($h, $eat = -\strlen($k))) {
+            if ($k === \substr($h, $j = -\strlen($k))) {
                 $factor = $v;
-                $h = \substr($h, 0, $eat);
+                $h = \substr($h, 0, $j);
                 break;
             }
         }
@@ -377,8 +377,8 @@ namespace x\minify\x\css {
             $r[0] = '-';
             $s = \substr($s, 1);
         }
-        $r[] = \substr($s, 0, $eat = \strspn($s, c8 . '.'));
-        $r[] = \substr($s, $eat);
+        $r[] = \substr($s, 0, $j = \strspn($s, c8 . '.'));
+        $r[] = \substr($s, $j);
         $r[1] = false !== \strpos($r[1], '.') ? \rtrim(\trim($r[1], '0'), '.') : \ltrim($r[1], '0');
         if ("" === $r[1]) {
             $r[0] = "";
@@ -386,12 +386,12 @@ namespace x\minify\x\css {
         }
         return $r[0] . $r[1] . ('0' === $r[1] && !$calc && isset(a2[$r[2]]) ? "" : $r[2]);
     }
-    function n2t(array $a, int $k, int &$at = 0) {
+    function n2t(array $a, int $k, int &$j = 0) {
         $r = $a[++$k] ?? 0;
         while (\is_array($r) && 0 === $r[0]) {
             $r = $a[++$k] ?? 0;
         }
-        $at = $k;
+        $j = $k;
         return $r;
     }
     function p(string $s, string $p) {
@@ -430,12 +430,12 @@ namespace x\minify\x\css {
         }
         return $x . ' ' . $y;
     }
-    function p2v(array $a, int $k, int &$at = 0) {
+    function p2v(array $a, int $k, int &$j = 0) {
         $r = $a[--$k] ?? 0;
         while (\is_array($r) && 0 === $r[0]) {
             $r = $a[--$k] ?? 0;
         }
-        $at = $k;
+        $j = $k;
         return $r;
     }
     function rgb2hex(array $a) {
@@ -475,9 +475,9 @@ namespace x\minify\x\css {
                     $btw = $o === \strlen($s);
                     $c = '/*' . \strtr(\substr($v[1], false !== \strpos('!*', $v[1][2] ?? c1) ? 3 : 2), ["\r\n" => "\n", "\r" => "\n"]);
                     if (false === \strpos($c, "\n")) {
-                        $at = '*/' === \substr($c, -2);
-                        if ("" !== ($c = \trim(\substr($c, 2, $at ? -2 : null)))) {
-                            $s .= '/*' . $c . ($at ? '*/' : "");
+                        $j = '*/' === \substr($c, -2);
+                        if ("" !== ($c = \trim(\substr($c, 2, $j ? -2 : null)))) {
+                            $s .= '/*' . $c . ($j ? '*/' : "");
                         }
                     } else {
                         $s .= $c;
@@ -596,11 +596,11 @@ namespace x\minify\x\css {
                     if ('{' === $v) {
                         $stack[] = $o;
                     } else if ('}' === $v) {
-                        $at = \array_pop($stack);
-                        if (null !== $at && '{' === ($s[-1] ?? 0)) {
-                            $h = \substr($s, $at, -1);
+                        $j = \array_pop($stack);
+                        if (null !== $j && '{' === ($s[-1] ?? 0)) {
+                            $h = \substr($s, $j, -1);
                             if ('@' !== $h[0] && 0 !== \strpos($h, '--')) {
-                                $s = \substr($s, 0, $o = $at);
+                                $s = \substr($s, 0, $o = $j);
                                 continue;
                             }
                         }
@@ -612,7 +612,7 @@ namespace x\minify\x\css {
                 continue;
             }
             if ($value) {
-                $at = 0;
+                $j = 0;
                 if (isset(a4[$c = \strtolower($v)])) {
                     $v = a4[$c];
                 } else if (\in_array($c, ['hsl(', 'hsla(', 'rgb(', 'rgba('], true)) {
@@ -627,7 +627,7 @@ namespace x\minify\x\css {
                 } else if ('-' === $c[0] && \strspn($c, c8 . '.', 1, 1) || \strspn($c, c8 . '.', 0, 1)) {
                     $v = n($c, $calc);
                 // Try to minify word such as `none` to `0`
-                } else if (isset(a6[$c]) && ':' === p2v($a, $k, $at) && \is_string($b = p2v($a, $at)) && isset(a6[$c][$b = \strtolower($b)])) {
+                } else if (isset(a6[$c]) && ':' === p2v($a, $k, $j) && \is_string($b = p2v($a, $j)) && isset(a6[$c][$b = \strtolower($b)])) {
                     $e = n2t($a, $k);
                     if (!$e || !\is_string($e) || false !== \strpos('!;}', $e[0])) {
                         $v = a6[$c][$b];

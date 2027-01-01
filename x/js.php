@@ -55,29 +55,29 @@ namespace x\minify\x\js {
                 $r[] = [2, \substr($s, $start), false];
                 continue;
             }
-            if ($at = \strspn($s, c1, $i)) {
-                $i += $at;
+            if ($j = \strspn($s, c1, $i)) {
+                $i += $j;
                 continue;
             }
             $c = $s[$i];
             // <https://tc39.es/ecma262#prod-HashbangComment>
-            if ('#' === $c && '!' === ($s[$i + 1] ?? 0) && ($at = \strcspn($s, "\n\r", $i))) {
-                $r[] = [0, \substr($s, $i, $at)];
-                $i += $at;
+            if ('#' === $c && '!' === ($s[$i + 1] ?? 0) && ($j = \strcspn($s, "\n\r", $i))) {
+                $r[] = [0, \substr($s, $i, $j)];
+                $i += $j;
                 continue;
             }
             // <https://tc39.es/ecma262#prod-annexB-SingleLineHTMLCloseComment>
-            if ('-' === $c && 0 === \substr_compare($s, '->', $i + 1, 2) && ($at = \strcspn($s, "\n\r", $i))) {
-                $r[] = [0, \substr($s, $i, $at)];
-                $i += $at;
+            if ('-' === $c && 0 === \substr_compare($s, '->', $i + 1, 2) && ($j = \strcspn($s, "\n\r", $i))) {
+                $r[] = [0, \substr($s, $i, $j)];
+                $i += $j;
                 continue;
             }
             if ('/' === $c) {
                 // <https://tc39.es/ecma262#prod-MultiLineComment>
                 if ('*' === ($s[$i + 1] ?? 0)) {
-                    if (false !== ($at = \strpos($s, '*/', $i + 2))) {
-                        $r[] = [0, \substr($s, $i, ($at += 2) - $i)];
-                        $i = $at;
+                    if (false !== ($j = \strpos($s, '*/', $i + 2))) {
+                        $r[] = [0, \substr($s, $i, ($j += 2) - $i)];
+                        $i = $j;
                         continue;
                     }
                     // Broken comment
@@ -85,9 +85,9 @@ namespace x\minify\x\js {
                     break;
                 }
                 // <https://tc39.es/ecma262#prod-SingleLineComment>
-                if ('/' === ($s[$i + 1] ?? 0) && ($at = \strcspn($s, "\n\r", $i))) {
-                    $r[] = [0, \substr($s, $i, $at)];
-                    $i += $at;
+                if ('/' === ($s[$i + 1] ?? 0) && ($j = \strcspn($s, "\n\r", $i))) {
+                    $r[] = [0, \substr($s, $i, $j)];
+                    $i += $j;
                     continue;
                 }
                 // <https://tc39.es/ecma262#prod-RegularExpressionLiteral>
@@ -116,14 +116,14 @@ namespace x\minify\x\js {
                         ++$n;
                     }
                 }
-                $r[] = $c . \substr($s, ++$i, $at = \strspn($s, c5, $i));
-                $i += $at;
+                $r[] = $c . \substr($s, ++$i, $j = \strspn($s, c5, $i));
+                $i += $j;
                 continue;
             }
             // <https://tc39.es/ecma262#prod-annexB-SingleLineHTMLOpenComment>
-            if ('<' === $c && 0 === \substr_compare($s, '!--', $i + 1, 3) && ($at = \strcspn($s, "\n\r", $i))) {
-                $r[] = [0, \substr($s, $i, $at)];
-                $i += $at;
+            if ('<' === $c && 0 === \substr_compare($s, '!--', $i + 1, 3) && ($j = \strcspn($s, "\n\r", $i))) {
+                $r[] = [0, \substr($s, $i, $j)];
+                $i += $j;
                 continue;
             }
             if ('`' === $c) {
@@ -184,8 +184,8 @@ namespace x\minify\x\js {
                 // `asdf^/asdf/.asdf`
                 // `asdf~/asdf/.asdf`
                 $pat = false !== \strpos(c7, $c);
-                $r[] = $c . \substr($s, ++$i, $at = \strspn($s, c5, $i));
-                $i += $at;
+                $r[] = $c . \substr($s, ++$i, $j = \strspn($s, c5, $i));
+                $i += $j;
                 continue;
             }
             $c = \substr($s, $i, $n = \strcspn($s, c1 . c6, $i));
@@ -231,20 +231,20 @@ namespace x\minify\x\js {
         }
         return \rtrim($n, '.');
     }
-    function n2t(array $a, int $k, int &$at = 0) {
+    function n2t(array $a, int $k, int &$j = 0) {
         $r = $a[++$k] ?? 0;
         while (\is_array($r) && 0 === $r[0]) {
             $r = $a[++$k] ?? 0;
         }
-        $at = $k;
+        $j = $k;
         return $r;
     }
-    function p2v(array $a, int $k, int &$at = 0) {
+    function p2v(array $a, int $k, int &$j = 0) {
         $r = $a[--$k] ?? 0;
         while (\is_array($r) && 0 === $r[0]) {
             $r = $a[--$k] ?? 0;
         }
-        $at = $k;
+        $j = $k;
         return $r;
     }
     function s(array $a) {
@@ -271,9 +271,9 @@ namespace x\minify\x\js {
                     }
                     $c = '/*' . \strtr(\substr($v[1], false !== \strpos('!*', $v[1][2] ?? c1) ? 3 : 2), ["\r\n" => "\n", "\r" => "\n"]);
                     if (false === \strpos($c, "\n")) {
-                        $at = '*/' === \substr($c, -2);
-                        if ("" !== ($c = \trim(\substr($c, 2, $at ? -2 : null)))) {
-                            $s .= '/*' . $c . ($at ? '*/' : "");
+                        $j = '*/' === \substr($c, -2);
+                        if ("" !== ($c = \trim(\substr($c, 2, $j ? -2 : null)))) {
+                            $s .= '/*' . $c . ($j ? '*/' : "");
                         }
                     } else {
                         $s .= $c;
@@ -307,8 +307,8 @@ namespace x\minify\x\js {
             // `,'asdf':` → `,asdf:`
             // `{'asdf':` → `{asdf:`
             if (':' === $v) {
-                if (\is_array($p = p2v($a, $at = $k, $at)) && 2 === $p[0] && $p[2] && "" !== ($key = \substr($p[1], 1, -1))) {
-                    if (\is_string($p = p2v($a, $at)) && false !== \strpos(',{', $p[0])) {
+                if (\is_array($p = p2v($a, $j = $k, $j)) && 2 === $p[0] && $p[2] && "" !== ($key = \substr($p[1], 1, -1))) {
+                    if (\is_string($p = p2v($a, $j)) && false !== \strpos(',{', $p[0])) {
                         if (false === \strpos(c1 . c4 . c6 . '.', $key[0]) && \preg_match(m1, $key)) {
                             $s = \substr($s, 0, -(\strlen($key) + 2)) . $key . $v;
                             continue;
@@ -337,12 +337,12 @@ namespace x\minify\x\js {
                 }
             }
             if (']' === $v) {
-                if (\is_array($p = p2v($a, $at = $k, $at)) && 2 === $p[0] && $p[2] && "" !== ($key = \substr($p[1], 1, -1))) {
-                    if ('[' !== ($p = p2v($a, $at, $at))) {
+                if (\is_array($p = p2v($a, $j = $k, $j)) && 2 === $p[0] && $p[2] && "" !== ($key = \substr($p[1], 1, -1))) {
+                    if ('[' !== ($p = p2v($a, $j, $j))) {
                         $s .= $v;
                         continue;
                     }
-                    if (0 === $at || \is_string($p = p2v($a, $at)) && false !== \strpos(c6, $p[0]) && false === \strpos(')]}', $p[0]) || isset(a1[$p])) {
+                    if (0 === $j || \is_string($p = p2v($a, $j)) && false !== \strpos(c6, $p[0]) && false === \strpos(')]}', $p[0]) || isset(a1[$p])) {
                         $s .= $v;
                         continue;
                     }

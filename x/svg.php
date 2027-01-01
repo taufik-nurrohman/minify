@@ -53,6 +53,22 @@ namespace x\minify\x\svg {
     function a(string $s) {
         return xml\a($s, ['metadata' => 1]);
     }
+    function n(string $s) {
+        $s = \strtr($s, ["\r\n" => "\n", "\r" => "\n"]);
+        $i = 0;
+        $limit = \strlen($s);
+        $r = "";
+        while ($i < $limit) {
+            $eat = \strcspn($s, " \t\n", $i);
+            $r .= \substr($s, $i, $eat);
+            if (($i += $eat) < $limit) {
+                $b = \substr_count($s, "\n", $i, $j = \strspn($s, " \t\n", $i));
+                $i += $j;
+                $r .= $b ? \str_repeat("\n", $b) : ' ';
+            }
+        }
+        return $r;
+    }
     function s(array $a) {
         $w = [];
         foreach ($a as $k => $v) {
@@ -139,7 +155,7 @@ namespace x\minify\x\svg {
             }
             if ("" !== $v && ($pre = \end($w))) {
                 if ('pre-line' === $pre) {
-                    $a[$k] = [3, '<![CDATA[' . x1a . $v . x1a . ']]>']; // TODO
+                    $a[$k] = [3, '<![CDATA[' . x1a . n($v) . x1a . ']]>'];
                 } else {
                     $a[$k] = [3, '<![CDATA[' . x1a . $v . x1a . ']]>'];
                 }

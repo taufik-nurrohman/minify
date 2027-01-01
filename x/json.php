@@ -21,8 +21,8 @@ namespace x\minify\x\json {
         $i = 0;
         $limit = \strlen($s);
         while ($i < $limit) {
-            if ($at = \strspn($s, c1, $i)) {
-                $i += $at;
+            if ($j = \strspn($s, c1, $i)) {
+                $i += $j;
                 continue;
             }
             $c = $s[$i];
@@ -38,9 +38,9 @@ namespace x\minify\x\json {
                 $r[] = \substr($s, $start, ++$i - $start);
                 continue;
             }
-            if ($at = \strcspn($s, c5, $i)) {
-                $r[] = \substr($s, $i, $at);
-                $i += $at;
+            if ($j = \strcspn($s, c5, $i)) {
+                $r[] = \substr($s, $i, $j);
+                $i += $j;
                 continue;
             }
             $r[] = $c;
