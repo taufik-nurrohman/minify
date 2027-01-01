@@ -49,82 +49,105 @@ namespace x\minify\x\svg {
         'style' => ['type' => ["", 'text/css']],
         'svg' => ['x' => '0', 'y' => '0', 'width' => '100%', 'height' => '100%', 'preserveAspectRatio' => 'xMidYMid meet']
     ];
+    const x1a = "\x1a";
     function a(string $s) {
         return xml\a($s, ['metadata' => 1]);
     }
     function s(array $a) {
+        $w = [];
         foreach ($a as $k => $v) {
-            if (!\is_array($v)) {
+            if (\is_array($v)) {
+                if (1 === $v[0]) {
+                    $pre = \end($w);
+                    $t = xml\t($v[1]);
+                    if ('/' === ($t[0][0] ?? 0)) {
+                        $a[$k][1] = $t;
+                        \array_pop($w);
+                        continue;
+                    }
+                    if ($t[1]) {
+                        foreach ($t[1] as $i => [&$kk, &$vv]) {
+                            if (null === $vv) {
+                                continue;
+                            }
+                            if ("" === $vv) {
+                                continue;
+                            }
+                            $vv = (string) $vv;
+                            if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
+                                $vv = \substr($vv, 1, -1);
+                            }
+                            // <https://www.w3.org/TR/SVG/text.html#WhiteSpace>
+                            if ('white-space' === $kk) {
+                                $pre = 'normal' === $vv ? 0 : $vv;
+                            }
+                            if ($u = (a2[$t[0]][$kk] ?? 0)) {
+                                if (\is_array($u) && \in_array($vv, $u, true) || $vv === $u) {
+                                    unset($t[1][$i]);
+                                    continue;
+                                }
+                            }
+                            if ($u = (a1[$kk] ?? 0)) {
+                                if ("" === ($vvv = \substr(k\_style($kk . ':' . \htmlspecialchars_decode($vv)), \strlen($kk) + 1))) {
+                                    unset($t[1][$i]);
+                                    continue;
+                                }
+                                if (\is_string($u) && $u === \substr($vvv, $uu = -\strlen($u))) {
+                                    $vvv = \substr($vvv, 0, $uu);
+                                }
+                                $vv = xml\v($vvv, $q);
+                                continue;
+                            }
+                            if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f(\htmlspecialchars_decode($vv), $t[0]))) {
+                                $vv = xml\v($vvv, $q);
+                                continue;
+                            }
+                            $vv = "" !== $vv ? $q . $vv . $q : null;
+                        }
+                        unset($kk, $vv);
+                    }
+                    if (!$t[2]) {
+                        $w[] = $pre;
+                    }
+                    $a[$k][1] = $t;
+                    continue;
+                }
+                if (3 === $v[0] && \is_array($x = xml\p2v($a, $k)) && 1 === $x[0]) {
+                    $t = \is_array($x[1]) ? $x[1] : xml\t($x[1]);
+                    $v[1] = \substr($v[1], 9, -3);
+                    if ('script' === $t[0]) {
+                        $json = 0;
+                        if ($t[1]) {
+                            foreach ($t[1] as [$kk, $vv]) {
+                                if ('type' === $kk) {
+                                    if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
+                                        $vv = \substr($vv, 1, -1);
+                                    }
+                                    if ('importmap' === $vv || 'speculationrules' === $vv || 'json' === \substr($vv, -4)) {
+                                        $json = 1;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        $a[$k][1] = '<![CDATA[' . ($json ? json($v[1]) : js($v[1])) . ']]>';
+                    } else if ('style' === $t[0]) {
+                        $a[$k][1] = '<![CDATA[' . css($v[1]) . ']]>';
+                    }
+                }
                 continue;
             }
-            if (1 === $v[0]) {
-                $t = xml\t($v[1]);
-                if ($t[1]) {
-                    foreach ($t[1] as $i => [&$kk, &$vv]) {
-                        if (null === $vv) {
-                            continue;
-                        }
-                        if ("" === $vv) {
-                            continue;
-                        }
-                        $vv = (string) $vv;
-                        if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
-                            $vv = \substr($vv, 1, -1);
-                        }
-                        if ($u = (a2[$t[0]][$kk] ?? 0)) {
-                            if (\is_array($u) && \in_array($vv, $u, true) || $vv === $u) {
-                                unset($t[1][$i]);
-                                continue;
-                            }
-                        }
-                        if ($u = (a1[$kk] ?? 0)) {
-                            if ("" === ($vvv = \substr(k\_style($kk . ':' . \htmlspecialchars_decode($vv)), \strlen($kk) + 1))) {
-                                unset($t[1][$i]);
-                                continue;
-                            }
-                            if (\is_string($u) && $u === \substr($vvv, $uu = -\strlen($u))) {
-                                $vvv = \substr($vvv, 0, $uu);
-                            }
-                            $vv = xml\v($vvv, $q);
-                            continue;
-                        }
-                        if (\is_callable($f = __NAMESPACE__ . "\\k\\_" . \strtr($kk, '-', '_')) && "" !== ($vvv = $f(\htmlspecialchars_decode($vv), $t[0]))) {
-                            $vv = xml\v($vvv, $q);
-                            continue;
-                        }
-                        $vv = "" !== $vv ? $q . $vv . $q : null;
-                    }
-                    unset($kk, $vv);
-                }
-                $a[$k][1] = $t;
-            }
-            if (3 === $v[0] && \is_array($x = xml\p2v($a, $k)) && 1 === $x[0]) {
-                $t = \is_array($x[1]) ? $x[1] : xml\t($x[1]);
-                $v[1] = \substr($v[1], 9, -3);
-                if ('script' === $t[0]) {
-                    $json = 0;
-                    if ($t[1]) {
-                        foreach ($t[1] as [$kk, $vv]) {
-                            if ('type' === $kk) {
-                                if ($q = $vv && false !== \strpos(xml\c2, $vv[0]) ? $vv[0] : "") {
-                                    $vv = \substr($vv, 1, -1);
-                                }
-                                if ('importmap' === $vv || 'speculationrules' === $vv || 'json' === \substr($vv, -4)) {
-                                    $json = 1;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                    $a[$k][1] = '<![CDATA[' . ($json ? json($v[1]) : js($v[1])) . ']]>';
-                } else if ('style' === $t[0]) {
-                    $a[$k][1] = '<![CDATA[' . css($v[1]) . ']]>';
+            if ("" !== $v && ($pre = \end($w))) {
+                if ('pre-line' === $pre) {
+                    $a[$k] = [3, '<![CDATA[' . x1a . $v . x1a . ']]>']; // TODO
+                } else {
+                    $a[$k] = [3, '<![CDATA[' . x1a . $v . x1a . ']]>'];
                 }
             }
         }
         $r = [];
         foreach ($a as $k => $v) {
-            if (1 === $v[0]) {
+            if (\is_array($v) && 1 === $v[0]) {
                 // Remove `<metadata/>`
                 if ('metadata' === $v[1][0] && $v[1][2]) {
                     continue;
@@ -167,7 +190,7 @@ namespace x\minify\x\svg {
             }
             $r[] = $v;
         }
-        return xml\s($r);
+        return \is_string($r = xml\s($r)) ? \strtr($r, ['<![CDATA[' . x1a => "", x1a . ']]>' => ""]) : $r;
     }
 }
 

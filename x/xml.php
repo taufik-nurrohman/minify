@@ -332,11 +332,7 @@ namespace x\minify\x\xml {
                             }
                             // <https://www.w3.org/TR/xml#sec-white-space>
                             if ('xml:space' === $kk) {
-                                if ('default' === $vv) {
-                                    $pre = 0;
-                                } else if ('preserve' === $vv) {
-                                    $pre = 1;
-                                }
+                                $pre = 'default' === $vv ? 0 : $vv;
                             }
                             $s .= ' ' . $kk;
                             if ("" !== $vv) {

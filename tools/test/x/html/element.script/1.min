@@ -1,1 +1,1 @@
-<script>const asdf=1/*]]>*/</script><script type="importmap">{"imports":{"asdf":"asdf://asdf/asdf.asdf"}}</script><script type="module">import{asdf}from'asdf';asdf.call(window)/*]]>*/</script>
+<script>const asdf=1/*]]>*/</script><script type="importmap">{"imports":{"asdf":"asdf://asdf"}}</script><script type="module">import{asdf}from'asdf';asdf.call(window)/*]]>*/</script>

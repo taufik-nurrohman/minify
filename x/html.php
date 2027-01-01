@@ -258,7 +258,7 @@ namespace x\minify\x\html {
             }
             $r[] = $v;
         }
-        return \strtr(xml\s($r, 0, 1, $text, 0), [x1a => ""]);
+        return \is_string($r = xml\s($r, 0, 1, $text, 0)) ? \strtr($r, [x1a => ""]) : $r;
     }
 }
 

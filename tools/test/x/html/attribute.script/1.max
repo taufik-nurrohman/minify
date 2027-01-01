@@ -8,6 +8,6 @@
 
   onload = " /* asdf */ alert('200') ; "
 
-  src = "asdf://asdf.asdf/asdf/asdf.asdf"
+  src = "asdf://asdf"
 
 />

@@ -1,0 +1,13 @@
+<img
+
+  alt = ""
+
+  loading = "eager"
+
+  onerror = " /* asdf */ ; "
+
+  onload = " /*! asdf */ ; "
+
+  src = "asdf://asdf"
+
+/>

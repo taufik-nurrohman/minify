@@ -1,0 +1,16 @@
+<asdf white-space="pre">
+
+asdf asdf asdf asdf
+asdf asdf      asdf
+
+     asdf asdf asdf
+asdf asdf asdf asdf
+
+  <asdf white-space="normal">asdf asdf asdf asdf asdf asdf asdf <asdf white-space="pre">
+
+        asdf asdf asdf asdf
+        asdf asdf      asdf
+
+      </asdf> asdf asdf asdf asdf asdf asdf asdf</asdf>
+
+</asdf>

@@ -22,7 +22,7 @@
 
   {
     "imports": {
-      "asdf": "asdf://asdf/asdf.asdf"
+      "asdf": "asdf://asdf"
     }
   }
 

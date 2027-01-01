@@ -2,7 +2,7 @@
 
 >
 
-  // asdf
+  // 1
 
 </script
 
@@ -12,7 +12,7 @@
 
 >
 
-  /*! asdf */
+  /*! 2 */
 
 </script
 
@@ -24,7 +24,7 @@
 
 >
 
-  // asdf
+  // 3
 
 </script
 
@@ -32,7 +32,7 @@
 
 <script
 
-  src = "asdf://asdf/asdf.asdf"
+  src = "asdf://asdf"
 
 >
 
