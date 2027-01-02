@@ -237,15 +237,16 @@ namespace x\minify\x\html {
                         }
                     }
                 }
-            }
-            if ($text && \is_string($v)) {
+            } else if (\is_string($v) && "" !== $v && ' ' !== $v) {
+                $l2t = ' ' === $v[0] && !\strspn($v, xml\c1, 1, 1);
+                $r3t = ' ' === $v[-1] && !\strspn($v, xml\c1, -2, 1);
                 if ($n2t = xml\n2t($a, $k)) {
-                    if (1 === $n2t[0] && (isset(t1[$o = \trim(\strtolower($n2t[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
+                    if (!$r3t && 1 === $n2t[0] && (isset(t1[$o = \trim(\strtolower($n2t[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
                         $v = \rtrim($v);
                     }
                 }
                 if ($p2v = xml\p2v($a, $k)) {
-                    if (1 === $p2v[0] && (isset(t1[$o = \trim(\strtolower($p2v[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
+                    if (!$l2t && 1 === $p2v[0] && (isset(t1[$o = \trim(\strtolower($p2v[1][0]), '/')]) || isset(t2[$o]) && !\in_array($o, ['img', 'input'], true))) {
                         $v = \ltrim($v);
                     }
                 }
